@@ -1,5 +1,5 @@
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Search,
   Plus,
@@ -9,120 +9,370 @@ import {
   X,
   Package,
   AlertTriangle,
+  RefreshCw,
+  PlusCircle,
+  MinusCircle,
 } from "lucide-react";
 
-const initialProducts = [
-  { id: 1, name: "Slim fit oxford shirt", category: "Shirts", price: 1499, stock: 80 },
-  { id: 2, name: "Essential crew tee", category: "T-shirts", price: 699, stock: 164 },
-  { id: 3, name: "Tapered stretch jeans", category: "Jeans", price: 1999, stock: 33 },
-  { id: 4, name: "Chino trousers", category: "Trousers", price: 1799, stock: 60 },
-  { id: 5, name: "Bomber jacket", category: "Jackets", price: 3499, stock: 11 },
-  { id: 6, name: "Cotton kurta set", category: "Ethnic wear", price: 2299, stock: 56 },
-  { id: 7, name: "Leather derby shoes", category: "Footwear", price: 3999, stock: 19 },
-  { id: 8, name: "Canvas belt", category: "Accessories", price: 599, stock: 150 },
-];
+// Change this if your backend runs on another port.
+// You can also set VITE_API_URL in your frontend .env file.
+const API_BASE =
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+
+const emptyVariant = {
+  sku: "",
+  size: "M",
+  color: "Black",
+  stock: "0",
+};
 
 const emptyProduct = {
   name: "",
-  category: "Shirts",
+  description: "",
+  category: "",
   price: "",
-  stock: "",
+  discountPrice: "",
+  brand: "Fashion Hub",
+  images: "",
+  isFeatured: false,
+  variants: [{ ...emptyVariant }],
 };
 
 const AdminProducts = () => {
-  const [products, setProducts] = useState(initialProducts);
+  const [products, setProducts] = useState([]);
+  const [categoryList, setCategoryList] = useState([]);
+
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
+
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState(emptyProduct);
 
-  const categories = [
-    "All",
-    "Shirts",
-    "T-shirts",
-    "Jeans",
-    "Trousers",
-    "Jackets",
-    "Ethnic wear",
-    "Footwear",
-    "Accessories",
-  ];
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  // API request helper
+  const apiRequest = async (url, options = {}) => {
+    const response = await fetch(`${API_BASE}${url}`, {
+      credentials: "include",
+      ...options,
+      headers: {
+        ...(options.body instanceof FormData
+          ? {}
+          : { "Content-Type": "application/json" }),
+        ...options.headers,
+      },
+    });
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(
+        result.message || result.error || "Something went wrong"
+      );
+    }
+
+    return result;
+  };
+
+  // Fetch all products from MongoDB
+  const fetchProducts = async () => {
+    try {
+      setError("");
+
+      const result = await apiRequest("/products?limit=100");
+
+      const productList = Array.isArray(result.data)
+        ? result.data
+        : Array.isArray(result.products)
+        ? result.products
+        : [];
+
+      setProducts(productList);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Fetch categories from MongoDB
+  const fetchCategories = async () => {
+    try {
+      const result = await apiRequest("/categories");
+
+      const list = Array.isArray(result.data)
+        ? result.data
+        : Array.isArray(result.categories)
+        ? result.categories
+        : [];
+
+      setCategoryList(list);
+    } catch (err) {
+      console.error("Category loading error:", err);
+    }
+  };
+
+  useEffect(() => {
+    fetchProducts();
+    fetchCategories();
+  }, []);
+
+  const getCategoryName = (product) => {
+    if (product.category && typeof product.category === "object") {
+      return product.category.name || "Uncategorized";
+    }
+
+    return (
+      categoryList.find(
+        (item) => item._id === product.category
+      )?.name || "Uncategorized"
+    );
+  };
+
+  const getProductStock = (product) => {
+    if (Number.isFinite(Number(product.stock))) {
+      return Number(product.stock);
+    }
+
+    return (product.variants || []).reduce(
+      (total, variant) =>
+        total + Number(variant.availableStock ?? variant.stock ?? 0),
+      0
+    );
+  };
 
   const filteredProducts = useMemo(() => {
     return products.filter((product) => {
+      const productName = (product.name || "").toLowerCase();
+      const categoryName = getCategoryName(product).toLowerCase();
+
       const matchesSearch =
-        product.name.toLowerCase().includes(search.toLowerCase()) ||
-        product.category.toLowerCase().includes(search.toLowerCase());
+        productName.includes(search.toLowerCase()) ||
+        categoryName.includes(search.toLowerCase());
 
       const matchesCategory =
         categoryFilter === "All" ||
-        product.category === categoryFilter;
+        (typeof product.category === "object"
+          ? product.category?._id === categoryFilter
+          : product.category === categoryFilter);
 
       return matchesSearch && matchesCategory;
     });
-  }, [products, search, categoryFilter]);
+  }, [products, search, categoryFilter, categoryList]);
 
   const openAddModal = () => {
     setEditingId(null);
-    setFormData(emptyProduct);
+    setFormData({
+      ...emptyProduct,
+      category: categoryList[0]?._id || "",
+      variants: [{ ...emptyVariant }],
+    });
+    setError("");
     setShowModal(true);
   };
 
   const openEditModal = (product) => {
-    setEditingId(product.id);
+    setEditingId(product._id);
+
     setFormData({
-      name: product.name,
-      category: product.category,
-      price: String(product.price),
-      stock: String(product.stock),
+      name: product.name || "",
+      description: product.description || "",
+      category:
+        typeof product.category === "object"
+          ? product.category?._id || ""
+          : product.category || "",
+      price: String(product.price ?? ""),
+      discountPrice:
+        product.discountPrice === null ||
+        product.discountPrice === undefined
+          ? ""
+          : String(product.discountPrice),
+      brand: product.brand || "Fashion Hub",
+      images: (product.images || []).join(", "),
+      isFeatured: Boolean(product.isFeatured),
+      variants:
+        product.variants?.length > 0
+          ? product.variants.map((variant) => ({
+              sku: variant.sku || "",
+              size: variant.size || "",
+              color: variant.color || "",
+              stock: String(
+                variant.stock ?? variant.availableStock ?? 0
+              ),
+            }))
+          : [{ ...emptyVariant }],
     });
+
+    setError("");
     setShowModal(true);
   };
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const { name, value, type, checked } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleVariantChange = (index, field, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      variants: prev.variants.map((variant, i) =>
+        i === index ? { ...variant, [field]: value } : variant
+      ),
+    }));
+  };
 
-    const updatedProduct = {
-      id: editingId || Date.now(),
+  const addVariant = () => {
+    setFormData((prev) => ({
+      ...prev,
+      variants: [
+        ...prev.variants,
+        { ...emptyVariant },
+      ],
+    }));
+  };
+
+  const removeVariant = (index) => {
+    setFormData((prev) => ({
+      ...prev,
+      variants:
+        prev.variants.length > 1
+          ? prev.variants.filter((_, i) => i !== index)
+          : prev.variants,
+    }));
+  };
+
+  const buildPayload = () => {
+    const variants = formData.variants.map((variant) => ({
+      sku: variant.sku.trim(),
+      size: variant.size.trim(),
+      color: variant.color.trim(),
+      stock: Number(variant.stock),
+    }));
+
+    return {
       name: formData.name.trim(),
+      description: formData.description.trim(),
       category: formData.category,
       price: Number(formData.price),
-      stock: Number(formData.stock),
+      discountPrice:
+        formData.discountPrice === ""
+          ? null
+          : Number(formData.discountPrice),
+      brand: formData.brand.trim() || "Fashion Hub",
+      images: formData.images
+        .split(",")
+        .map((image) => image.trim())
+        .filter(Boolean),
+      isFeatured: formData.isFeatured,
+      variants,
     };
-
-    if (editingId) {
-      setProducts((prev) =>
-        prev.map((product) =>
-          product.id === editingId ? updatedProduct : product
-        )
-      );
-    } else {
-      setProducts((prev) => [...prev, updatedProduct]);
-    }
-
-    setShowModal(false);
-    setFormData(emptyProduct);
-    setEditingId(null);
   };
 
-  const handleDelete = (id) => {
+  // Add or update product in MongoDB
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+      setSaving(true);
+      setError("");
+      setSuccess("");
+
+      if (!formData.category) {
+        throw new Error("Please select a product category");
+      }
+
+      if (!formData.variants.length) {
+        throw new Error("Please add at least one product variant");
+      }
+
+      const payload = buildPayload();
+
+      if (
+        !payload.name ||
+        !payload.description ||
+        !payload.category ||
+        !Number.isFinite(payload.price)
+      ) {
+        throw new Error("Please fill all required product details");
+      }
+
+      for (const variant of payload.variants) {
+        if (!variant.sku) {
+          throw new Error("Every variant must have a SKU");
+        }
+
+        if (
+          !Number.isFinite(variant.stock) ||
+          variant.stock < 0
+        ) {
+          throw new Error("Please enter a valid stock quantity");
+        }
+      }
+
+      if (editingId) {
+        await apiRequest(`/products/${editingId}`, {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        });
+
+        setSuccess("Product updated successfully!");
+      } else {
+        await apiRequest("/products", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+
+        setSuccess("Product added successfully!");
+      }
+
+      setShowModal(false);
+      setFormData(emptyProduct);
+      setEditingId(null);
+
+      await fetchProducts();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Soft-delete product through backend
+  const handleDelete = async (id) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this product?"
     );
 
-    if (confirmed) {
-      setProducts((prev) => prev.filter((product) => product.id !== id));
+    if (!confirmed) return;
+
+    try {
+      setError("");
+      setSuccess("");
+
+      await apiRequest(`/products/${id}`, {
+        method: "DELETE",
+      });
+
+      setSuccess("Product deleted successfully!");
+      await fetchProducts();
+    } catch (err) {
+      setError(err.message);
     }
   };
 
-  const handleBulkUpload = (e) => {
+  // CSV upload - saves each valid product to MongoDB
+  // CSV columns: name,category,price,stock
+  const handleBulkUpload = async (e) => {
     const file = e.target.files?.[0];
+
     if (!file) return;
 
     if (!file.name.toLowerCase().endsWith(".csv")) {
@@ -131,48 +381,100 @@ const AdminProducts = () => {
       return;
     }
 
+    if (!categoryList.length) {
+      alert("Please create categories before importing products.");
+      e.target.value = "";
+      return;
+    }
+
     const reader = new FileReader();
 
-    reader.onload = (event) => {
-      const lines = String(event.target?.result || "")
-        .split(/\r?\n/)
-        .filter((line) => line.trim());
+    reader.onload = async (event) => {
+      try {
+        setSaving(true);
+        setError("");
 
-      const rows = lines.slice(1);
+        const lines = String(event.target?.result || "")
+          .split(/\r?\n/)
+          .filter((line) => line.trim());
 
-      const importedProducts = rows
-        .map((line, index) => {
-          const [name, category, price, stock] = line.split(",").map((v) =>
-            v.trim().replace(/^"|"$/g, "")
+        const rows = lines.slice(1);
+
+        let imported = 0;
+        const failed = [];
+
+        for (let index = 0; index < rows.length; index++) {
+          const columns = rows[index]
+            .split(",")
+            .map((value) => value.trim().replace(/^"|"$/g, ""));
+
+          const [name, categoryName, price, stock] = columns;
+
+          const matchedCategory = categoryList.find(
+            (category) =>
+              category.name?.toLowerCase() ===
+              categoryName?.toLowerCase()
           );
 
           if (
             !name ||
-            !category ||
+            !matchedCategory ||
             !Number.isFinite(Number(price)) ||
-            !Number.isFinite(Number(stock))
+            !Number.isFinite(Number(stock)) ||
+            Number(stock) < 0
           ) {
-            return null;
+            failed.push(index + 2);
+            continue;
           }
 
-          return {
-            id: Date.now() + index,
+          const sku =
+            `FH-${Date.now()}-${index + 1}`;
+
+          const payload = {
             name,
-            category,
+            description: `${name} from The Fashion Hub.`,
+            category: matchedCategory._id,
             price: Number(price),
-            stock: Number(stock),
+            discountPrice: null,
+            brand: "Fashion Hub",
+            images: [],
+            isFeatured: false,
+            variants: [
+              {
+                sku,
+                size: "Free Size",
+                color: "Default",
+                stock: Number(stock),
+              },
+            ],
           };
-        })
-        .filter(Boolean);
 
-      if (importedProducts.length) {
-        setProducts((prev) => [...prev, ...importedProducts]);
-        alert(`${importedProducts.length} products imported successfully.`);
-      } else {
-        alert("No valid products found in the CSV file.");
+          try {
+            await apiRequest("/products", {
+              method: "POST",
+              body: JSON.stringify(payload),
+            });
+
+            imported++;
+          } catch (err) {
+            failed.push(`${index + 2} (${err.message})`);
+          }
+        }
+
+        await fetchProducts();
+
+        alert(
+          `${imported} products imported successfully.` +
+            (failed.length
+              ? `\n${failed.length} rows could not be imported.`
+              : "")
+        );
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setSaving(false);
+        e.target.value = "";
       }
-
-      e.target.value = "";
     };
 
     reader.onerror = () => {
@@ -183,15 +485,23 @@ const AdminProducts = () => {
     reader.readAsText(file);
   };
 
-  const activeCount = products.filter((p) => p.stock >= 10).length;
-  const lowStockCount = products.filter((p) => p.stock < 10).length;
+  const activeCount = products.filter(
+    (product) => product.isActive !== false
+  ).length;
+
+  const lowStockCount = products.filter(
+    (product) => getProductStock(product) < 20
+  ).length;
 
   return (
     <div className="space-y-5">
       {/* Page heading */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-bold text-slate-800">Products</h1>
+          <h1 className="text-xl font-bold text-slate-800">
+            Products
+          </h1>
+
           <p className="mt-1 text-sm text-slate-500">
             Manage your Fashion Hub product catalogue
           </p>
@@ -201,13 +511,24 @@ const AdminProducts = () => {
           <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
             <Upload size={16} />
             Bulk upload
+
             <input
               type="file"
               accept=".csv"
               className="hidden"
               onChange={handleBulkUpload}
+              disabled={saving}
             />
           </label>
+
+          <button
+            onClick={fetchProducts}
+            disabled={loading}
+            className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <RefreshCw size={16} />
+            Refresh
+          </button>
 
           <button
             onClick={openAddModal}
@@ -219,20 +540,39 @@ const AdminProducts = () => {
         </div>
       </div>
 
+      {/* Messages */}
+      {error && (
+        <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
+      {success && (
+        <div className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">
+          {success}
+        </div>
+      )}
+
       {/* Summary cards */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">Total products</p>
+            <p className="text-sm text-slate-500">
+              Total products
+            </p>
             <Package size={19} className="text-slate-500" />
           </div>
+
           <h2 className="mt-2 text-2xl font-bold text-slate-800">
             {products.length}
           </h2>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-sm text-slate-500">Active products</p>
+          <p className="text-sm text-slate-500">
+            Active products
+          </p>
+
           <h2 className="mt-2 text-2xl font-bold text-green-600">
             {activeCount}
           </h2>
@@ -240,9 +580,15 @@ const AdminProducts = () => {
 
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">Low stock</p>
-            <AlertTriangle size={19} className="text-orange-500" />
+            <p className="text-sm text-slate-500">
+              Low stock
+            </p>
+            <AlertTriangle
+              size={19}
+              className="text-orange-500"
+            />
           </div>
+
           <h2 className="mt-2 text-2xl font-bold text-orange-600">
             {lowStockCount}
           </h2>
@@ -252,7 +598,9 @@ const AdminProducts = () => {
       {/* Products table */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="flex flex-col justify-between gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center">
-          <h2 className="font-semibold text-slate-800">All Products</h2>
+          <h2 className="font-semibold text-slate-800">
+            All Products
+          </h2>
 
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="relative">
@@ -260,6 +608,7 @@ const AdminProducts = () => {
                 size={17}
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
               />
+
               <input
                 type="text"
                 placeholder="Search products..."
@@ -274,9 +623,14 @@ const AdminProducts = () => {
               onChange={(e) => setCategoryFilter(e.target.value)}
               className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500"
             >
-              {categories.map((category) => (
-                <option key={category} value={category}>
-                  {category === "All" ? "All categories" : category}
+              <option value="All">All categories</option>
+
+              {categoryList.map((category) => (
+                <option
+                  key={category._id}
+                  value={category._id}
+                >
+                  {category.name}
                 </option>
               ))}
             </select>
@@ -287,84 +641,117 @@ const AdminProducts = () => {
           <table className="w-full min-w-[750px] text-left">
             <thead className="bg-slate-50">
               <tr className="text-xs uppercase tracking-wide text-slate-500">
-                <th className="px-5 py-3 font-semibold">Product</th>
-                <th className="px-5 py-3 font-semibold">Category</th>
-                <th className="px-5 py-3 font-semibold">Price</th>
-                <th className="px-5 py-3 font-semibold">Stock</th>
-                <th className="px-5 py-3 font-semibold">Status</th>
-                <th className="px-5 py-3 text-right font-semibold">Actions</th>
+                <th className="px-5 py-3 font-semibold">
+                  Product
+                </th>
+                <th className="px-5 py-3 font-semibold">
+                  Category
+                </th>
+                <th className="px-5 py-3 font-semibold">
+                  Price
+                </th>
+                <th className="px-5 py-3 font-semibold">
+                  Stock
+                </th>
+                <th className="px-5 py-3 font-semibold">
+                  Status
+                </th>
+                <th className="px-5 py-3 text-right font-semibold">
+                  Actions
+                </th>
               </tr>
             </thead>
 
             <tbody className="divide-y divide-slate-100">
-              {filteredProducts.map((product) => {
-                const isLowStock = product.stock < 20;
+              {loading ? (
+                <tr>
+                  <td
+                    colSpan="6"
+                    className="px-5 py-10 text-center text-sm text-slate-500"
+                  >
+                    Loading products...
+                  </td>
+                </tr>
+              ) : (
+                filteredProducts.map((product) => {
+                  const stock = getProductStock(product);
+                  const isLowStock = stock < 20;
 
-                return (
-                  <tr key={product.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-4">
-                      <p className="font-semibold text-slate-800">
-                        {product.name}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-400">
-                        Product ID: #{product.id}
-                      </p>
-                    </td>
+                  return (
+                    <tr
+                      key={product._id}
+                      className="hover:bg-slate-50"
+                    >
+                      <td className="px-5 py-4">
+                        <p className="font-semibold text-slate-800">
+                          {product.name}
+                        </p>
 
-                    <td className="px-5 py-4 text-sm text-slate-600">
-                      {product.category}
-                    </td>
+                        <p className="mt-1 text-xs text-slate-400">
+                          Product ID: {product._id}
+                        </p>
+                      </td>
 
-                    <td className="px-5 py-4 text-sm font-semibold text-slate-800">
-                      ₹{product.price.toLocaleString("en-IN")}
-                    </td>
+                      <td className="px-5 py-4 text-sm text-slate-600">
+                        {getCategoryName(product)}
+                      </td>
 
-                    <td className="px-5 py-4 text-sm text-slate-600">
-                      {product.stock}
-                    </td>
+                      <td className="px-5 py-4 text-sm font-semibold text-slate-800">
+                        ₹
+                        {Number(product.price || 0).toLocaleString(
+                          "en-IN"
+                        )}
+                      </td>
 
-                    <td className="px-5 py-4">
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                          product.stock === 0
-                            ? "bg-red-100 text-red-700"
+                      <td className="px-5 py-4 text-sm text-slate-600">
+                        {stock}
+                      </td>
+
+                      <td className="px-5 py-4">
+                        <span
+                          className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                            stock === 0
+                              ? "bg-red-100 text-red-700"
+                              : isLowStock
+                              ? "bg-orange-100 text-orange-700"
+                              : "bg-green-100 text-green-700"
+                          }`}
+                        >
+                          {stock === 0
+                            ? "Out of stock"
                             : isLowStock
-                            ? "bg-orange-100 text-orange-700"
-                            : "bg-green-100 text-green-700"
-                        }`}
-                      >
-                        {product.stock === 0
-                          ? "Out of stock"
-                          : isLowStock
-                          ? "Low"
-                          : "Active"}
-                      </span>
-                    </td>
+                            ? "Low"
+                            : "Active"}
+                        </span>
+                      </td>
 
-                    <td className="px-5 py-4">
-                      <div className="flex justify-end gap-2">
-                        <button
-                          onClick={() => openEditModal(product)}
-                          className="rounded-md border border-slate-200 p-2 text-blue-600 hover:bg-blue-50"
-                          title="Edit product"
-                        >
-                          <Pencil size={15} />
-                        </button>
+                      <td className="px-5 py-4">
+                        <div className="flex justify-end gap-2">
+                          <button
+                            onClick={() => openEditModal(product)}
+                            className="rounded-md border border-slate-200 p-2 text-blue-600 hover:bg-blue-50"
+                            title="Edit product"
+                          >
+                            <Pencil size={15} />
+                          </button>
 
-                        <button
-                          onClick={() => handleDelete(product.id)}
-                          className="rounded-md border border-slate-200 p-2 text-red-600 hover:bg-red-50"
-                          title="Delete product"
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
+                          <button
+                            onClick={() =>
+                              handleDelete(product._id)
+                            }
+                            className="rounded-md border border-slate-200 p-2 text-red-600 hover:bg-red-50"
+                            title="Delete product"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
 
-              {filteredProducts.length === 0 && (
+              {!loading && filteredProducts.length === 0 && (
                 <tr>
                   <td
                     colSpan="6"
@@ -385,8 +772,8 @@ const AdminProducts = () => {
 
       {/* Add / Edit modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-xl bg-white shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+          <div className="my-5 w-full max-w-2xl rounded-xl bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-200 p-5">
               <h2 className="text-lg font-bold text-slate-800">
                 {editingId ? "Edit Product" : "Add New Product"}
@@ -400,11 +787,16 @@ const AdminProducts = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4 p-5">
+            <form
+              onSubmit={handleSubmit}
+              className="max-h-[75vh] space-y-4 overflow-y-auto p-5"
+            >
+              {/* Product name */}
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700">
-                  Product name
+                  Product name *
                 </label>
+
                 <input
                   type="text"
                   name="name"
@@ -416,35 +808,69 @@ const AdminProducts = () => {
                 />
               </div>
 
+              {/* Description */}
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700">
-                  Category
+                  Description *
                 </label>
+
+                <textarea
+                  name="description"
+                  value={formData.description}
+                  onChange={handleChange}
+                  placeholder="Enter product description"
+                  rows="3"
+                  required
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                />
+              </div>
+
+              {/* Category */}
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700">
+                  Category *
+                </label>
+
                 <select
                   name="category"
                   value={formData.category}
                   onChange={handleChange}
+                  required
                   className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500"
                 >
-                  {categories.filter((c) => c !== "All").map((category) => (
-                    <option key={category} value={category}>
-                      {category}
+                  <option value="">Select category</option>
+
+                  {categoryList.map((category) => (
+                    <option
+                      key={category._id}
+                      value={category._id}
+                    >
+                      {category.name}
                     </option>
                   ))}
                 </select>
+
+                {categoryList.length === 0 && (
+                  <p className="mt-1 text-xs text-red-600">
+                    No categories found. Please create a category first.
+                  </p>
+                )}
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              {/* Price and discount */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-sm font-medium text-slate-700">
-                    Price (₹)
+                    Price (₹) *
                   </label>
+
                   <input
                     type="number"
                     name="price"
                     value={formData.price}
                     onChange={handleChange}
                     min="0"
+                    step="0.01"
                     required
                     placeholder="1499"
                     className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
@@ -453,22 +879,182 @@ const AdminProducts = () => {
 
                 <div>
                   <label className="mb-1 block text-sm font-medium text-slate-700">
-                    Stock
+                    Discount price (₹)
                   </label>
+
                   <input
                     type="number"
-                    name="stock"
-                    value={formData.stock}
+                    name="discountPrice"
+                    value={formData.discountPrice}
                     onChange={handleChange}
                     min="0"
-                    required
-                    placeholder="50"
+                    step="0.01"
+                    placeholder="Optional"
                     className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 pt-3">
+              {/* Brand */}
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700">
+                  Brand
+                </label>
+
+                <input
+                  type="text"
+                  name="brand"
+                  value={formData.brand}
+                  onChange={handleChange}
+                  placeholder="Fashion Hub"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                />
+              </div>
+
+              {/* Images */}
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700">
+                  Product image URLs
+                </label>
+
+                <textarea
+                  name="images"
+                  value={formData.images}
+                  onChange={handleChange}
+                  placeholder="Paste image URLs separated by commas"
+                  rows="2"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                />
+
+                <p className="mt-1 text-xs text-slate-400">
+                  Add multiple image URLs separated by commas.
+                </p>
+              </div>
+
+              {/* Featured */}
+              <label className="flex items-center gap-2 text-sm text-slate-700">
+                <input
+                  type="checkbox"
+                  name="isFeatured"
+                  checked={formData.isFeatured}
+                  onChange={handleChange}
+                  className="h-4 w-4 rounded"
+                />
+                Mark as featured product
+              </label>
+
+              {/* Variants */}
+              <div className="rounded-lg border border-slate-200 p-4">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-semibold text-slate-800">
+                      Product variants and stock
+                    </h3>
+
+                    <p className="text-xs text-slate-500">
+                      Enter a separate SKU and stock quantity for each variant.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={addVariant}
+                    className="flex items-center gap-1 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                  >
+                    <PlusCircle size={15} />
+                    Add variant
+                  </button>
+                </div>
+
+                <div className="space-y-3">
+                  {formData.variants.map((variant, index) => (
+                    <div
+                      key={index}
+                      className="rounded-lg border border-slate-200 bg-slate-50 p-3"
+                    >
+                      <div className="mb-2 flex items-center justify-between">
+                        <p className="text-sm font-semibold text-slate-700">
+                          Variant {index + 1}
+                        </p>
+
+                        <button
+                          type="button"
+                          onClick={() => removeVariant(index)}
+                          disabled={formData.variants.length === 1}
+                          className="text-red-500 disabled:cursor-not-allowed disabled:opacity-30"
+                          title="Remove variant"
+                        >
+                          <MinusCircle size={18} />
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <input
+                          type="text"
+                          value={variant.sku}
+                          onChange={(e) =>
+                            handleVariantChange(
+                              index,
+                              "sku",
+                              e.target.value
+                            )
+                          }
+                          placeholder="SKU (e.g. SHIRT-M)"
+                          required
+                          className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                        />
+
+                        <input
+                          type="text"
+                          value={variant.size}
+                          onChange={(e) =>
+                            handleVariantChange(
+                              index,
+                              "size",
+                              e.target.value
+                            )
+                          }
+                          placeholder="Size (M, L, XL)"
+                          className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                        />
+
+                        <input
+                          type="text"
+                          value={variant.color}
+                          onChange={(e) =>
+                            handleVariantChange(
+                              index,
+                              "color",
+                              e.target.value
+                            )
+                          }
+                          placeholder="Color"
+                          className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                        />
+
+                        <input
+                          type="number"
+                          min="0"
+                          value={variant.stock}
+                          onChange={(e) =>
+                            handleVariantChange(
+                              index,
+                              "stock",
+                              e.target.value
+                            )
+                          }
+                          placeholder="Stock quantity"
+                          required
+                          className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Buttons */}
+              <div className="flex justify-end gap-2 border-t border-slate-200 pt-4">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
@@ -479,9 +1065,14 @@ const AdminProducts = () => {
 
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#172554] px-5 py-2 text-sm font-semibold text-white hover:bg-[#243b75]"
+                  disabled={saving || categoryList.length === 0}
+                  className="rounded-lg bg-[#172554] px-5 py-2 text-sm font-semibold text-white hover:bg-[#243b75] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {editingId ? "Save changes" : "Add product"}
+                  {saving
+                    ? "Saving..."
+                    : editingId
+                    ? "Save changes"
+                    : "Add product"}
                 </button>
               </div>
             </form>

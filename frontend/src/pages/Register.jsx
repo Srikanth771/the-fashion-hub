@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import apiRequest from "../services/api";
+import { saveAuthUser } from "../utils/auth";
 import {
   User,
   Mail,
@@ -14,7 +16,7 @@ import {
   ShoppingBag,
   Gift,
   CheckCircle2,
-  UserPlus
+  UserPlus,
 } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 
@@ -100,17 +102,31 @@ const Register = () => {
     setLoading(true);
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const response = await apiRequest("/auth/register", {
+        method: "POST",
 
-      console.log("Registration Data:", formData);
+        body: JSON.stringify({
+          name: formData.fullName.trim(),
+          email: formData.email.trim().toLowerCase(),
+          phone: formData.mobile.replace(/[\s-]/g, ""),
+          password: formData.password,
+        }),
+      });
 
-      // Successfully registered, navigate to login or home
+      if (!response?.success) {
+        throw new Error(response?.message || "Registration failed");
+      }
+
+      alert(response.message || "Registration successful!");
+
+      // Registration is complete.
+      // User can now sign in using the created credentials.
       navigate("/login");
     } catch (error) {
       console.error("Registration Error:", error);
 
       setErrors({
-        general: "Failed to create account. Please try again.",
+        general: error.message || "Failed to create account",
       });
     } finally {
       setLoading(false);
@@ -119,10 +135,8 @@ const Register = () => {
 
   return (
     <div className="min-h-screen bg-[#081C35] px-3 sm:px-5 py-4 sm:py-5">
-
       {/* Main Wrapper */}
       <div className="max-w-[1000px] mx-auto">
-
         {/* Logo */}
         <div className="flex justify-center mb-3">
           <Link to="/">
@@ -136,15 +150,12 @@ const Register = () => {
 
         {/* Registration Card */}
         <div className="bg-white rounded-md overflow-hidden border border-gray-300 shadow-xl">
-
           <div className="grid grid-cols-1 lg:grid-cols-2">
-
             {/* =================================================
                 LEFT PANEL
             ================================================= */}
 
             <div className="bg-[#0B2341] text-white px-6 sm:px-8 lg:px-9 py-6 sm:py-7 flex flex-col justify-between">
-
               <div>
                 <p className="text-[#D4AF37] text-[10px] sm:text-xs font-semibold tracking-[0.2em] uppercase mb-1.5">
                   THE FASHION HUB
@@ -155,7 +166,8 @@ const Register = () => {
                 </h1>
 
                 <p className="text-gray-300 text-xs sm:text-sm leading-5 mt-2 max-w-sm">
-                  Join our fashion community today and get access to exclusive styles, member discounts, and personalized trends.
+                  Join our fashion community today and get access to exclusive
+                  styles, member discounts, and personalized trends.
                 </p>
 
                 {/* Fashion Icon */}
@@ -173,26 +185,17 @@ const Register = () => {
 
                     {/* Top Icon */}
                     <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-[#102D50] border border-[#D4AF37]/50 flex items-center justify-center">
-                      <Gift
-                        size={13}
-                        className="text-[#D4AF37]"
-                      />
+                      <Gift size={13} className="text-[#D4AF37]" />
                     </div>
 
                     {/* Left Icon */}
                     <div className="absolute top-1/2 -left-3 -translate-y-1/2 w-7 h-7 rounded-full bg-[#102D50] border border-[#D4AF37]/50 flex items-center justify-center">
-                      <ShoppingBag
-                        size={13}
-                        className="text-[#D4AF37]"
-                      />
+                      <ShoppingBag size={13} className="text-[#D4AF37]" />
                     </div>
 
                     {/* Right Icon */}
                     <div className="absolute top-1/2 -right-3 -translate-y-1/2 w-7 h-7 rounded-full bg-[#102D50] border border-[#D4AF37]/50 flex items-center justify-center">
-                      <ShieldCheck
-                        size={13}
-                        className="text-[#D4AF37]"
-                      />
+                      <ShieldCheck size={13} className="text-[#D4AF37]" />
                     </div>
                   </div>
                 </div>
@@ -205,40 +208,28 @@ const Register = () => {
 
                   <div className="space-y-2">
                     <div className="flex items-center gap-2.5">
-                      <CheckCircle2
-                        size={14}
-                        className="text-[#D4AF37]"
-                      />
+                      <CheckCircle2 size={14} className="text-[#D4AF37]" />
                       <span className="text-xs text-gray-200">
                         10% off on your first order
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2.5">
-                      <CheckCircle2
-                        size={14}
-                        className="text-[#D4AF37]"
-                      />
+                      <CheckCircle2 size={14} className="text-[#D4AF37]" />
                       <span className="text-xs text-gray-200">
                         Early access to seasonal sales
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2.5">
-                      <CheckCircle2
-                        size={14}
-                        className="text-[#D4AF37]"
-                      />
+                      <CheckCircle2 size={14} className="text-[#D4AF37]" />
                       <span className="text-xs text-gray-200">
                         Fast checkout & order tracking
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2.5">
-                      <CheckCircle2
-                        size={14}
-                        className="text-[#D4AF37]"
-                      />
+                      <CheckCircle2 size={14} className="text-[#D4AF37]" />
                       <span className="text-xs text-gray-200">
                         Earn reward points on purchases
                       </span>
@@ -250,7 +241,6 @@ const Register = () => {
               <div className="mt-6 pt-4 border-t border-[#1F3758] text-[11px] text-gray-400">
                 Need assistance? Contact support@fashionhub.com
               </div>
-
             </div>
 
             {/* =================================================
@@ -258,9 +248,7 @@ const Register = () => {
             ================================================= */}
 
             <div className="bg-white px-6 sm:px-8 lg:px-9 py-6 sm:py-7">
-
               <div className="max-w-sm mx-auto">
-
                 {/* Heading */}
                 <div className="mb-4">
                   <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
@@ -280,11 +268,7 @@ const Register = () => {
                 )}
 
                 {/* Form */}
-                <form
-                  onSubmit={handleSubmit}
-                  className="space-y-3.5"
-                >
-
+                <form onSubmit={handleSubmit} className="space-y-3.5">
                   {/* Full Name */}
                   <div>
                     <label
@@ -430,7 +414,11 @@ const Register = () => {
                         onClick={() => setShowPassword(!showPassword)}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
                       >
-                        {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                        {showPassword ? (
+                          <EyeOff size={15} />
+                        ) : (
+                          <Eye size={15} />
+                        )}
                       </button>
                     </div>
 
@@ -472,10 +460,16 @@ const Register = () => {
 
                       <button
                         type="button"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        onClick={() =>
+                          setShowConfirmPassword(!showConfirmPassword)
+                        }
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
                       >
-                        {showConfirmPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                        {showConfirmPassword ? (
+                          <EyeOff size={15} />
+                        ) : (
+                          <Eye size={15} />
+                        )}
                       </button>
                     </div>
 
@@ -503,11 +497,17 @@ const Register = () => {
 
                       <span className="text-[11px] text-gray-600 leading-tight">
                         I agree to the{" "}
-                        <a href="#terms" className="text-[#C79B1B] underline hover:text-[#A77E0C]">
+                        <a
+                          href="#terms"
+                          className="text-[#C79B1B] underline hover:text-[#A77E0C]"
+                        >
                           Terms of Service
                         </a>{" "}
                         and{" "}
-                        <a href="#privacy" className="text-[#C79B1B] underline hover:text-[#A77E0C]">
+                        <a
+                          href="#privacy"
+                          className="text-[#C79B1B] underline hover:text-[#A77E0C]"
+                        >
                           Privacy Policy
                         </a>
                       </span>
@@ -535,7 +535,6 @@ const Register = () => {
                       "Register Now"
                     )}
                   </button>
-
                 </form>
 
                 {/* Divider */}
@@ -566,13 +565,9 @@ const Register = () => {
                     Login Now
                   </Link>
                 </p>
-
               </div>
-
             </div>
-
           </div>
-
         </div>
 
         {/* =====================================================
@@ -580,7 +575,6 @@ const Register = () => {
         ===================================================== */}
         <div className="mt-3 border border-[#294361] rounded-md bg-[#0B2341] px-4 sm:px-6 py-3.5">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-5">
-
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 flex-shrink-0 rounded-md border border-[#3A506D] bg-[#102D50] flex items-center justify-center">
                 <ShieldCheck size={16} className="text-[#D4AF37]" />
@@ -636,12 +630,9 @@ const Register = () => {
                 </p>
               </div>
             </div>
-
           </div>
         </div>
-
       </div>
-
     </div>
   );
 };
