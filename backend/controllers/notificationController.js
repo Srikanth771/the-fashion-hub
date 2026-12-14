@@ -71,3 +71,18 @@ exports.deleteNotification = asyncHandler(async (req, res) => {
     message: "Notification deleted"
   });
 });
+
+exports.getAllAdminNotifications = asyncHandler(async (req, res) => {
+  const notifications = await Notification.find()
+    .populate("recipient", "name email")
+    .sort({ createdAt: -1 })
+    .limit(100);
+
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
+
+  res.json({
+    success: true,
+    unreadCount,
+    data: notifications,
+  });
+});

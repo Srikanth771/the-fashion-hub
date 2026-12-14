@@ -27,25 +27,25 @@ export default function Category() {
   return (
     <div
       ref={menuRef}
-      className="fixed top-[104px] left-0 right-0 z-40 w-full bg-[#132238] border-t border-yellow-500"
+      className="fixed top-[116px] md:top-[104px] left-0 right-0 z-40 w-full bg-[#132238] border-t border-yellow-500"
     >
-      <div className="flex items-center w-full">
+      <div className="flex items-center w-full max-w-[1500px] mx-auto">
 
         {/* ================= All Categories ================= */}
 
-        <div className="relative">
+        <div className="relative shrink-0">
 
           <button
             onClick={() => setOpen(!open)}
-            className="w-[260px] h-14 px-6 bg-[#132238] text-white font-semibold flex items-center justify-between hover:bg-[#1d3557] transition"
+            className="w-auto md:w-[220px] h-11 md:h-12 px-3 md:px-5 bg-[#132238] text-white text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 hover:bg-[#1d3557] transition cursor-pointer"
           >
-            <div className="flex items-center gap-3">
-              <Menu size={22} />
-              <span>All Categories</span>
+            <div className="flex items-center gap-2">
+              <Menu size={18} />
+              <span className="whitespace-nowrap">All Categories</span>
             </div>
 
             <ChevronDown
-              size={18}
+              size={16}
               className={`transition-transform ${
                 open ? "rotate-180" : ""
               }`}
@@ -61,7 +61,10 @@ export default function Category() {
       top-full
       left-0
       flex
-      w-[700px]
+      flex-col
+      md:flex-row
+      w-[calc(100vw-24px)]
+      max-w-[680px]
       bg-white
       rounded-b-xl
       shadow-2xl
@@ -73,10 +76,14 @@ export default function Category() {
     {/* Left Side */}
     <div
       className="
-        w-[260px]
+        w-full
+        md:w-[240px]
         bg-gray-50
-        border-r
-        max-h-[500px]
+        border-b
+        md:border-b-0
+        md:border-r
+        max-h-[220px]
+        md:max-h-[420px]
         overflow-y-auto
         scrollbar-none
       "

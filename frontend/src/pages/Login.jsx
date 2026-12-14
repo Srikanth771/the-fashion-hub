@@ -1,7 +1,10 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import apiRequest from "../services/api";
 import { saveAuthUser } from "../utils/auth";
+import GoogleLoginButton from "../components/auth/GoogleLoginButton";
+
+import { googleLogin } from "../services/authService";
 import {
   User,
   Lock,
@@ -21,6 +24,8 @@ import logo from "../assets/logof.png";
 
 const Login = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirectTo = searchParams.get("redirect") || "/";
 
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
@@ -92,17 +97,49 @@ const Login = () => {
 
       // Save user information and update Navbar
       saveAuthUser(loggedInUser);
+      window.dispatchEvent(new Event("authUpdated"));
+      window.dispatchEvent(new Event("cartUpdated"));
+      window.dispatchEvent(new Event("wishlistUpdated"));
+      window.dispatchEvent(new Event("notificationsUpdated"));
 
-      console.log("Logged in user:", loggedInUser);
-
-      alert(response.message || "Login successful!");
-
-      navigate("/");
+      navigate(redirectTo);
     } catch (error) {
       console.error("Login Error:", error);
 
       setErrors({
         general: error.message || "Invalid email or password",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleSuccess = async (credential) => {
+    try {
+      setLoading(true);
+
+      const result = await googleLogin(credential);
+
+      if (!result.success || !result.data) {
+        throw new Error(result.message || "Google login failed");
+      }
+
+      // Save customer information
+      saveAuthUser(result.data);
+
+      // Notify existing application components
+      window.dispatchEvent(new Event("authUpdated"));
+      window.dispatchEvent(new Event("cartUpdated"));
+      window.dispatchEvent(new Event("wishlistUpdated"));
+      window.dispatchEvent(new Event("notificationsUpdated"));
+
+      // Redirect to requested page
+      navigate(redirectTo);
+    } catch (error) {
+      console.error("Google Login Error:", error);
+
+      setErrors({
+        general: error.message || "Google login failed",
       });
     } finally {
       setLoading(false);
@@ -372,25 +409,18 @@ const Login = () => {
 
                 {/* Divider */}
 
-                <div className="flex items-center gap-3 my-4">
-                  <div className="h-px bg-gray-200 flex-1"></div>
+                <div className="w-full">
+                  <div className="google-login-section flex flex-col items-center gap-2">
+                    <p className="text-xs text-gray-500">Or continue with</p>
 
-                  <span className="text-[10px] text-gray-400 whitespace-nowrap">
-                    or continue with
-                  </span>
-
-                  <div className="h-px bg-gray-200 flex-1"></div>
+                    <GoogleLoginButton
+                      onSuccess={handleGoogleSuccess}
+                      onError={() => {
+                        alert("Google login failed. Please try again.");
+                      }}
+                    />
+                  </div>
                 </div>
-
-                {/* Google */}
-
-                <button
-                  type="button"
-                  className="w-full h-10 rounded-md border border-gray-300 hover:bg-gray-50 flex items-center justify-center gap-2 text-xs font-medium text-gray-800 transition"
-                >
-                  <FcGoogle size={17} />
-                  Continue with Google
-                </button>
 
                 {/* Register */}
 

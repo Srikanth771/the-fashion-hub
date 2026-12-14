@@ -1,243 +1,271 @@
-
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Bell,
   ShoppingBag,
-  Package,
-  Users,
+  Truck,
   CreditCard,
+  UserPlus,
+  AlertTriangle,
+  RotateCcw,
   CheckCheck,
-  Check,
+  Trash2,
+  RefreshCw,
 } from "lucide-react";
+import apiRequest from "../../services/api";
 
-const initialNotifications = [
-  {
-    id: 1,
-    title: "New order received",
-    message: "Order #FH-10482 has been placed by Rohit Sharma.",
-    time: "5 minutes ago",
-    type: "order",
-    unread: true,
-  },
-  {
-    id: 2,
-    title: "Low stock alert",
-    message: "Bomber jacket has only 11 units remaining in stock.",
-    time: "20 minutes ago",
-    type: "inventory",
-    unread: true,
-  },
-  {
-    id: 3,
-    title: "New customer registered",
-    message: "Arjun Reddy has created a new customer account.",
-    time: "1 hour ago",
-    type: "customer",
-    unread: true,
-  },
-  {
-    id: 4,
-    title: "Payment successful",
-    message: "Payment of ₹2,998 received for order #FH-10482.",
-    time: "2 hours ago",
-    type: "payment",
-    unread: false,
-  },
-  {
-    id: 5,
-    title: "Order shipped",
-    message: "Order #FH-10481 has been shipped successfully.",
-    time: "4 hours ago",
-    type: "order",
-    unread: false,
-  },
-  {
-    id: 6,
-    title: "Out of stock",
-    message: "Tapered stretch jeans are currently out of stock.",
-    time: "Yesterday",
-    type: "inventory",
-    unread: false,
-  },
-];
+const getNotifTheme = (type = "", title = "") => {
+  const t = `${type} ${title}`.toLowerCase();
+  if (t.includes("return")) {
+    return {
+      card: "border-l-4 border-l-rose-500 border-rose-100 bg-gradient-to-r from-rose-50/80 to-white",
+      iconBg: "bg-rose-100 text-rose-600",
+      Icon: RotateCcw,
+    };
+  }
+  if (t.includes("stock") || t.includes("inventory")) {
+    return {
+      card: "border-l-4 border-l-amber-500 border-amber-100 bg-gradient-to-r from-amber-50/80 to-white",
+      iconBg: "bg-amber-100 text-amber-600",
+      Icon: AlertTriangle,
+    };
+  }
+  if (t.includes("payment") || t.includes("paid")) {
+    return {
+      card: "border-l-4 border-l-emerald-500 border-emerald-100 bg-gradient-to-r from-emerald-50/80 to-white",
+      iconBg: "bg-emerald-100 text-emerald-600",
+      Icon: CreditCard,
+    };
+  }
+  if (t.includes("ship") || t.includes("deliver")) {
+    return {
+      card: "border-l-4 border-l-indigo-500 border-indigo-100 bg-gradient-to-r from-indigo-50/80 to-white",
+      iconBg: "bg-indigo-100 text-indigo-600",
+      Icon: Truck,
+    };
+  }
+  if (t.includes("user") || t.includes("register")) {
+    return {
+      card: "border-l-4 border-l-purple-500 border-purple-100 bg-gradient-to-r from-purple-50/80 to-white",
+      iconBg: "bg-purple-100 text-purple-600",
+      Icon: UserPlus,
+    };
+  }
+  return {
+    card: "border-l-4 border-l-blue-500 border-blue-100 bg-gradient-to-r from-blue-50/80 to-white",
+    iconBg: "bg-blue-100 text-blue-600",
+    Icon: ShoppingBag,
+  };
+};
 
-const AdminNotifications = () => {
-  const [notifications, setNotifications] = useState(initialNotifications);
-  const [filter, setFilter] = useState("All");
-
-  const unreadCount = notifications.filter((item) => item.unread).length;
-
-  const filteredNotifications = notifications.filter((item) => {
-    if (filter === "Unread") return item.unread;
-    return true;
+const formatDateTime = (date) => {
+  if (!date) return "";
+  return new Date(date).toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   });
+};
 
-  const iconStyle = {
-    order: {
-      icon: ShoppingBag,
-      bg: "bg-blue-50",
-      color: "text-blue-700",
-    },
-    inventory: {
-      icon: Package,
-      bg: "bg-amber-50",
-      color: "text-amber-700",
-    },
-    customer: {
-      icon: Users,
-      bg: "bg-purple-50",
-      color: "text-purple-700",
-    },
-    payment: {
-      icon: CreditCard,
-      bg: "bg-green-50",
-      color: "text-green-700",
-    },
+export default function AdminNotifications() {
+  const [notifications, setNotifications] = useState([]);
+  const [tab, setTab] = useState("all"); // all | unread
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const loadNotifications = async () => {
+    try {
+      setLoading(true);
+      setError("");
+      const res = await apiRequest("/notifications/admin", { method: "GET" });
+      setNotifications(res?.data || []);
+    } catch (err) {
+      setError(err.message || "Failed to load notifications from database");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const markAsRead = (id) => {
-    setNotifications((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, unread: false } : item
-      )
-    );
+  useEffect(() => {
+    loadNotifications();
+  }, []);
+
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
+  const visible =
+    tab === "unread"
+      ? notifications.filter((n) => !n.isRead)
+      : notifications;
+
+  const markAsRead = async (id) => {
+    try {
+      await apiRequest(`/notifications/${id}/read`, { method: "PATCH" });
+      setNotifications((prev) =>
+        prev.map((n) => (n._id === id ? { ...n, isRead: true } : n))
+      );
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
-  const markAllAsRead = () => {
-    setNotifications((prev) =>
-      prev.map((item) => ({ ...item, unread: false }))
-    );
+  const markAllRead = async () => {
+    try {
+      await apiRequest("/notifications/read-all", { method: "PATCH" });
+      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const deleteNotification = async (id) => {
+    try {
+      await apiRequest(`/notifications/${id}`, { method: "DELETE" });
+      setNotifications((prev) => prev.filter((n) => n._id !== id));
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   return (
-    <div className="max-w-5xl space-y-4">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div className="space-y-5">
+      {/* HEADER */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <Bell size={19} className="text-[#172554]" />
-            <h1 className="text-xl font-bold text-gray-900">
-              Notifications
-            </h1>
+          <h1 className="text-xl font-bold text-[#141e32] flex items-center gap-2">
+            <Bell size={20} className="text-[#b88a3b]" />
+            Notifications
             {unreadCount > 0 && (
-              <span className="bg-red-50 text-red-600 text-xs font-semibold px-2 py-1 rounded-full">
+              <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-600">
                 {unreadCount} new
               </span>
             )}
-          </div>
-          <p className="text-xs text-gray-500 mt-1">
-            Stay updated with your store activities
+          </h1>
+          <p className="mt-0.5 text-xs text-gray-500">
+            Live store alerts for orders, shipping, payments, users, and stock from MongoDB.
           </p>
         </div>
 
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={loadNotifications}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-50 cursor-pointer"
+          >
+            <RefreshCw size={14} />
+            Refresh
+          </button>
+          {unreadCount > 0 && (
+            <button
+              type="button"
+              onClick={markAllRead}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#141e32] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#26364d] cursor-pointer"
+            >
+              <CheckCheck size={14} />
+              Mark all as read
+            </button>
+          )}
+        </div>
+      </div>
+
+      {error && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700">
+          {error}
+        </div>
+      )}
+
+      {/* TABS */}
+      <div className="flex gap-2 border-b border-gray-200 pb-2">
         <button
-          onClick={markAllAsRead}
-          disabled={unreadCount === 0}
-          className="flex items-center gap-2 text-xs font-medium text-[#172554] hover:text-blue-700 disabled:text-gray-400 disabled:cursor-not-allowed"
+          type="button"
+          onClick={() => setTab("all")}
+          className={`px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+            tab === "all"
+              ? "bg-[#141e32] text-white"
+              : "text-gray-600 hover:bg-gray-100"
+          }`}
         >
-          <CheckCheck size={16} />
-          Mark all as read
+          All ({notifications.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("unread")}
+          className={`px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+            tab === "unread"
+              ? "bg-[#141e32] text-white"
+              : "text-gray-600 hover:bg-gray-100"
+          }`}
+        >
+          Unread ({unreadCount})
         </button>
       </div>
 
-      {/* Notification List */}
-      <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-        {/* Filters */}
-        <div className="flex items-center gap-5 px-4 py-3 border-b border-gray-100">
-          {["All", "Unread"].map((item) => (
-            <button
-              key={item}
-              onClick={() => setFilter(item)}
-              className={`text-sm font-medium pb-1 border-b-2 transition ${
-                filter === item
-                  ? "text-[#172554] border-[#172554]"
-                  : "text-gray-500 border-transparent hover:text-gray-800"
-              }`}
-            >
-              {item}
-              {item === "Unread" && (
-                <span className="ml-1.5 text-xs text-gray-400">
-                  ({unreadCount})
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-
-        <div className="divide-y divide-gray-100">
-          {filteredNotifications.length > 0 ? (
-            filteredNotifications.map((item) => {
-              const Icon = iconStyle[item.type].icon;
-
-              return (
-                <div
-                  key={item.id}
-                  className={`flex items-start gap-3 px-4 py-4 transition hover:bg-gray-50 ${
-                    item.unread ? "bg-blue-50/30" : "bg-white"
-                  }`}
-                >
+      {/* COLORFUL BLOCK-LEVEL NOTIFICATIONS */}
+      <div className="space-y-3">
+        {loading ? (
+          <div className="rounded-xl border border-gray-100 bg-white p-10 text-center text-xs text-gray-500">
+            Loading notifications from database...
+          </div>
+        ) : visible.length === 0 ? (
+          <div className="rounded-xl border border-gray-100 bg-white p-10 text-center text-xs text-gray-500">
+            No notifications found.
+          </div>
+        ) : (
+          visible.map((n) => {
+            const { card, iconBg, Icon } = getNotifTheme(n.type, n.title);
+            return (
+              <div
+                key={n._id}
+                className={`rounded-2xl border p-4 shadow-sm transition hover:shadow-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 ${card}`}
+              >
+                <div className="flex items-start gap-3.5 min-w-0">
                   <div
-                    className={`shrink-0 p-2 rounded-lg ${iconStyle[item.type].bg}`}
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconBg}`}
                   >
-                    <Icon
-                      size={17}
-                      className={iconStyle[item.type].color}
-                    />
+                    <Icon size={18} />
                   </div>
-
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-sm font-semibold text-gray-900">
-                        {item.title}
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-sm font-bold text-[#141e32]">
+                        {n.title}
                       </h3>
-
-                      {item.unread && (
-                        <span className="w-2 h-2 rounded-full bg-blue-600 shrink-0 mt-1.5" />
+                      {!n.isRead && (
+                        <span className="w-2 h-2 rounded-full bg-blue-600 shrink-0" />
                       )}
                     </div>
-
-                    <p className="text-xs text-gray-600 mt-1 leading-relaxed">
-                      {item.message}
+                    <p className="text-xs text-gray-700 mt-0.5 leading-relaxed">
+                      {n.message}
                     </p>
-
-                    <div className="flex items-center justify-between mt-2">
-                      <span className="text-[11px] text-gray-400">
-                        {item.time}
-                      </span>
-
-                      {item.unread && (
-                        <button
-                          onClick={() => markAsRead(item.id)}
-                          className="flex items-center gap-1 text-xs text-blue-700 hover:text-blue-900 font-medium"
-                        >
-                          <Check size={13} />
-                          Mark as read
-                        </button>
-                      )}
-                    </div>
+                    <p className="text-[11px] text-gray-400 mt-1">
+                      {formatDateTime(n.createdAt)}
+                      {n.recipient?.name ? ` • ${n.recipient.name}` : ""}
+                    </p>
                   </div>
                 </div>
-              );
-            })
-          ) : (
-            <div className="py-12 text-center">
-              <Bell size={28} className="mx-auto text-gray-300 mb-2" />
-              <p className="text-sm font-medium text-gray-700">
-                No unread notifications
-              </p>
-              <p className="text-xs text-gray-400 mt-1">
-                You're all caught up!
-              </p>
-            </div>
-          )}
-        </div>
 
-        <div className="px-4 py-3 border-t border-gray-100 text-xs text-gray-500">
-          Showing {filteredNotifications.length} notifications
-        </div>
+                <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                  {!n.isRead && (
+                    <button
+                      type="button"
+                      onClick={() => markAsRead(n._id)}
+                      className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50 cursor-pointer"
+                    >
+                      Mark as read
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => deleteNotification(n._id)}
+                    className="rounded-lg border border-rose-200 bg-rose-50 p-1.5 text-rose-600 hover:bg-rose-100 cursor-pointer"
+                    title="Delete"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              </div>
+            );
+          })
+        )}
       </div>
     </div>
   );
-};
-
-export default AdminNotifications;
+}

@@ -25,7 +25,9 @@ const userSchema = new mongoose.Schema(
 
     password: {
       type: String,
-      required: [true, "Password is required"],
+      required: function () {
+        return this.authProvider === "local";
+      },
       minlength: 6,
       select: false,
     },
@@ -39,6 +41,77 @@ const userSchema = new mongoose.Schema(
     isActive: {
       type: Boolean,
       default: true,
+    },
+
+    isEmailVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    resetPasswordToken: {
+      type: String,
+      default: null,
+      select: false,
+    },
+
+    resetPasswordExpires: {
+      type: Date,
+      default: null,
+      select: false,
+    },
+    googleId: {
+      type: String,
+      unique: true,
+      sparse: true,
+      default: undefined,
+    },
+
+    authProvider: {
+      type: String,
+      enum: ["local", "google"],
+      default: "local",
+    },
+
+    profileImage: {
+      type: String,
+      default: "",
+    },
+
+    savedPaymentMethods: {
+      type: [
+        {
+          type: {
+            type: String,
+            enum: ["upi", "card", "netbanking"],
+            default: "upi",
+          },
+          label: {
+            type: String,
+            trim: true,
+            required: true,
+          },
+          details: {
+            type: String,
+            trim: true,
+            required: true,
+          },
+          holderName: {
+            type: String,
+            trim: true,
+            default: "",
+          },
+          expiry: {
+            type: String,
+            trim: true,
+            default: "",
+          },
+          isDefault: {
+            type: Boolean,
+            default: false,
+          },
+        },
+      ],
+      default: [],
     },
   },
   {

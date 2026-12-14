@@ -27,16 +27,25 @@ const CategoryProductsPage = () => {
       filterPredicate={(p) => {
         if (!target) return true;
 
-        const cat = (p.category || "").toLowerCase();
+        const cat = (
+          p.categoryName ||
+          (typeof p.category === "object" ? p.category?.name : p.category) ||
+          ""
+        ).toLowerCase();
         const subCat = (p.subCategory || "").toLowerCase();
         const name = (p.name || "").toLowerCase();
+        const desc = (p.description || "").toLowerCase();
+
+        const normalizedTarget = target.replace(/&/g, " ").trim();
+        const words = normalizedTarget.split(/\s+/).filter((w) => w.length > 2);
 
         return (
-          (cat && cat.includes(target)) ||
-          (subCat && subCat.includes(target)) ||
-          (name && name.includes(target)) ||
-          (cat && target.includes(cat)) ||
-          (subCat && target.includes(subCat))
+          (cat && (cat.includes(target) || target.includes(cat))) ||
+          (subCat && (subCat.includes(target) || target.includes(subCat))) ||
+          name.includes(target) ||
+          words.some(
+            (w) => cat.includes(w) || name.includes(w) || desc.includes(w)
+          )
         );
       }}
     />

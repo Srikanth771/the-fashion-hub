@@ -16,6 +16,7 @@ import {
   X,
   Store,
   LogOut,
+  Megaphone,
 } from "lucide-react";
 
 const menuItems = [
@@ -26,6 +27,7 @@ const menuItems = [
   { title: "Inventory", path: "/admin/inventory", icon: Package },
   { title: "Customers", path: "/admin/customers", icon: Users },
   { title: "Coupons", path: "/admin/coupons", icon: Ticket },
+  { title: "Ads & Banners", path: "/admin/ads", icon: Megaphone },
   { title: "Reviews", path: "/admin/reviews", icon: Star },
   { title: "Analytics", path: "/admin/analytics", icon: BarChart3 },
   { title: "Notifications", path: "/admin/notifications", icon: Bell, badge: 3 },

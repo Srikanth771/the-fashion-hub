@@ -19,6 +19,11 @@ export const saveAuthUser = (user) => {
 
 export const clearAuthUser = () => {
   localStorage.removeItem(AUTH_USER_KEY);
+  localStorage.removeItem("fashionHubCart");
+  localStorage.removeItem("fashionHubWishlist");
 
   window.dispatchEvent(new Event("authUpdated"));
+  window.dispatchEvent(new Event("cartUpdated"));
+  window.dispatchEvent(new Event("wishlistUpdated"));
+  window.dispatchEvent(new Event("notificationsUpdated"));
 };

@@ -19,7 +19,7 @@ const MainLayout = () => {
       
 
       {/* Main Content */}
-      <main className="flex-1 pt-[150px]">
+      <main className="flex-1 pt-[160px] md:pt-[152px]">
         <Outlet />
       </main>
 

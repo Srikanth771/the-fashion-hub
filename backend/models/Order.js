@@ -71,8 +71,8 @@ const orderSchema = new mongoose.Schema({
   couponCode: String,
   paymentMethod: {
     type: String,
-    enum: ["cash", "upi", "razorpay", "stripe", "other"],
-    default: "cash"
+    enum: ["cod", "cash", "upi", "card", "razorpay", "stripe", "other"],
+    default: "cod"
   },
   paymentStatus: {
     type: String,
@@ -92,6 +92,24 @@ const orderSchema = new mongoose.Schema({
       "completed"
     ],
     default: "pending"
+  },
+  trackingInfo: {
+    carrier: {
+      type: String,
+      default: "Fashion Hub Express"
+    },
+    trackingNumber: String,
+    estimatedDelivery: Date,
+    statusHistory: [
+      {
+        status: String,
+        note: String,
+        timestamp: {
+          type: Date,
+          default: Date.now
+        }
+      }
+    ]
   },
   notes: String
 }, {

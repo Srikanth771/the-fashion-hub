@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import {
   FiMenu,
@@ -22,14 +22,19 @@ import { motion, AnimatePresence } from "framer-motion";
 import logo from "../../assets/logof.png";
 import apiRequest from "../../services/api";
 import { getAuthUser, saveAuthUser, clearAuthUser } from "../../utils/auth";
+import { fetchHeaderCounts } from "../../utils/storeSync";
 
 export default function Navbar() {
+  const navigate = useNavigate();
   const [mobileMenu, setMobileMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [search, setSearch] = useState("");
+  const [suggestions, setSuggestions] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
 
   const [wishlistCount, setWishlistCount] = useState(0);
   const [cartCount, setCartCount] = useState(0);
+  const [alertsCount, setAlertsCount] = useState(0);
 
   const [profileOpen, setProfileOpen] = useState(false);
   const [user, setUser] = useState(() => getAuthUser());
@@ -98,45 +103,45 @@ export default function Navbar() {
   }, []);
 
   /* =========================================================
-     WISHLIST + CART COUNT
+     WISHLIST + CART + ALERTS COUNT (PER LOGGED-IN USER)
   ========================================================= */
 
   useEffect(() => {
-    const updateWishlistCount = () => {
-      const wishlist =
-        JSON.parse(localStorage.getItem("fashionHubWishlist")) || [];
+    const syncCounts = async () => {
+      const currentUser = getAuthUser();
+      if (!currentUser) {
+        setWishlistCount(0);
+        setCartCount(0);
+        setAlertsCount(0);
+        return;
+      }
 
-      setWishlistCount(wishlist.length);
+      try {
+        const counts = await fetchHeaderCounts();
+        setWishlistCount(counts.wishlistCount || 0);
+        setCartCount(counts.cartCount || 0);
+        setAlertsCount(counts.unreadCount || 0);
+      } catch {
+        // Keep existing counts on transient failure
+      }
     };
 
-    const updateCartCount = () => {
-      const cart = JSON.parse(localStorage.getItem("fashionHubCart")) || [];
+    syncCounts();
 
-      const totalItems = cart.reduce(
-        (total, item) => total + (item.quantity || 1),
-        0,
-      );
-
-      setCartCount(totalItems);
-    };
-
-    updateWishlistCount();
-    updateCartCount();
-
-    window.addEventListener("storage", updateWishlistCount);
-    window.addEventListener("storage", updateCartCount);
-
-    window.addEventListener("wishlistUpdated", updateWishlistCount);
-    window.addEventListener("cartUpdated", updateCartCount);
+    window.addEventListener("authUpdated", syncCounts);
+    window.addEventListener("storage", syncCounts);
+    window.addEventListener("wishlistUpdated", syncCounts);
+    window.addEventListener("cartUpdated", syncCounts);
+    window.addEventListener("notificationsUpdated", syncCounts);
 
     return () => {
-      window.removeEventListener("storage", updateWishlistCount);
-      window.removeEventListener("storage", updateCartCount);
-
-      window.removeEventListener("wishlistUpdated", updateWishlistCount);
-      window.removeEventListener("cartUpdated", updateCartCount);
+      window.removeEventListener("authUpdated", syncCounts);
+      window.removeEventListener("storage", syncCounts);
+      window.removeEventListener("wishlistUpdated", syncCounts);
+      window.removeEventListener("cartUpdated", syncCounts);
+      window.removeEventListener("notificationsUpdated", syncCounts);
     };
-  }, []);
+  }, [user?._id]);
 
   /* =========================================================
      LOGOUT
@@ -178,6 +183,35 @@ export default function Navbar() {
     setProfileOpen(false);
   };
 
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    const q = search.trim();
+    setShowSuggestions(false);
+    navigate(q ? `/products?search=${encodeURIComponent(q)}` : "/products");
+    setMobileMenu(false);
+  };
+
+  useEffect(() => {
+    const q = search.trim();
+    if (q.length < 2) {
+      setSuggestions([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      try {
+        const res = await apiRequest(
+          `/products?search=${encodeURIComponent(q)}&limit=6`,
+          { method: "GET" }
+        );
+        setSuggestions(Array.isArray(res?.data) ? res.data : []);
+        setShowSuggestions(true);
+      } catch {
+        setSuggestions([]);
+      }
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   return (
     <>
       {/* =====================================================
@@ -185,7 +219,7 @@ export default function Navbar() {
       ===================================================== */}
 
       <header
-        className={`fixed top-10 left-0 right-0 z-[1000] overflow-visible transition-all duration-300 ${
+        className={`fixed top-0 md:top-10 left-0 right-0 z-[1000] overflow-visible transition-all duration-300 ${
           scrolled ? "bg-[#0F172A] shadow-lg" : "bg-[#0F172A]"
         }`}
       >
@@ -212,7 +246,10 @@ export default function Navbar() {
 
             {/* DESKTOP SEARCH */}
 
-            <div className="hidden md:flex flex-1 max-w-xl mx-4">
+            <form
+              onSubmit={handleSearchSubmit}
+              className="hidden md:flex flex-1 max-w-xl mx-4"
+            >
               <div className="relative w-full">
                 <FiSearch
                   className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-500"
@@ -222,20 +259,59 @@ export default function Navbar() {
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
+                  onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
+                  onBlur={() => setTimeout(() => setShowSuggestions(false), 180)}
                   placeholder="Search products, brands..."
-                  className="w-full bg-white rounded-full h-11 pl-12 pr-28 border border-transparent focus:border-yellow-500 focus:ring-2 focus:ring-yellow-300 outline-none transition-all"
+                  className="w-full bg-white rounded-full h-11 pl-12 pr-28 border border-transparent focus:border-yellow-500 focus:ring-2 focus:ring-yellow-300 outline-none transition-all text-sm"
                 />
 
                 <motion.button
-                  type="button"
+                  type="submit"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className="absolute right-1.5 top-1.5 bg-yellow-500 hover:bg-yellow-400 text-black rounded-full px-5 h-8 text-sm font-medium transition"
+                  className="absolute right-1.5 top-1.5 bg-yellow-500 hover:bg-yellow-400 text-black rounded-full px-5 h-8 text-sm font-medium transition cursor-pointer"
                 >
                   Search
                 </motion.button>
+
+                {showSuggestions && suggestions.length > 0 && (
+                  <div className="absolute left-0 right-0 top-12 z-[1100] rounded-2xl bg-white border border-gray-200 shadow-2xl overflow-hidden">
+                    {suggestions.map((item) => (
+                      <button
+                        key={item._id}
+                        type="button"
+                        onMouseDown={() => {
+                          setShowSuggestions(false);
+                          setSearch("");
+                          navigate(`/product/${item._id}`);
+                        }}
+                        className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-amber-50/60 text-left border-b border-gray-100 last:border-b-0 transition cursor-pointer"
+                      >
+                        <img
+                          src={
+                            item.images?.[0] ||
+                            "https://placehold.co/48x48/f3f4f6/0B2341?text=Item"
+                          }
+                          alt={item.name}
+                          className="w-10 h-10 rounded-lg object-cover border border-gray-200 shrink-0"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-bold text-[#0B2341] truncate">
+                            {item.name}
+                          </p>
+                          <p className="text-[11px] text-gray-500 truncate">
+                            {item.brand || "Fashion Hub"}
+                          </p>
+                        </div>
+                        <span className="text-xs font-bold text-[#0B2341] shrink-0">
+                          ₹{Number(item.discountPrice ?? item.price ?? 0).toLocaleString("en-IN")}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
-            </div>
+            </form>
 
             {/* DESKTOP ICONS */}
 
@@ -268,9 +344,11 @@ export default function Navbar() {
                   <div className="relative">
                     <FiBell size={20} />
 
-                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] rounded-full w-4 h-4 flex items-center justify-center">
-                      3
-                    </span>
+                    {alertsCount > 0 && (
+                      <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] rounded-full min-w-4 h-4 px-1 flex items-center justify-center font-bold">
+                        {alertsCount > 99 ? "99+" : alertsCount}
+                      </span>
+                    )}
                   </div>
 
                   <span className="text-xs mt-1">Alerts</span>
@@ -327,21 +405,27 @@ export default function Navbar() {
 
           {/* MOBILE SEARCH */}
 
-          <div className="md:hidden px-4 pb-4">
+          <form onSubmit={handleSearchSubmit} className="md:hidden px-4 pb-3">
             <div className="relative">
               <FiSearch
-                className="absolute left-4 top-4 text-gray-500"
-                size={18}
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                size={16}
               />
 
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search..."
-                className="w-full h-12 rounded-full pl-12 pr-5 outline-none"
+                placeholder="Search products, brands..."
+                className="w-full h-10 bg-white rounded-full pl-10 pr-20 text-sm outline-none"
               />
+              <button
+                type="submit"
+                className="absolute right-1 top-1 bg-yellow-500 text-black rounded-full px-3.5 h-8 text-xs font-semibold"
+              >
+                Go
+              </button>
             </div>
-          </div>
+          </form>
 
           {/* =================================================
               PROFILE DROPDOWN
@@ -447,7 +531,7 @@ export default function Navbar() {
                         </Link>
 
                         <Link
-                          to="/orders"
+                          to="/profile?tab=orders"
                           onClick={closeProfile}
                           className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 transition text-gray-700"
                         >
@@ -465,7 +549,7 @@ export default function Navbar() {
                     )}
 
                     <Link
-                      to="/track-order"
+                      to="/profile?tab=track-order"
                       onClick={closeProfile}
                       className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-100 transition text-gray-700"
                     >

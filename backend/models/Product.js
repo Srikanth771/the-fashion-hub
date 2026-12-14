@@ -83,6 +83,47 @@ const productSchema = new mongoose.Schema(
       default: false
     },
 
+    isNewArrival: {
+      type: Boolean,
+      default: false
+    },
+
+    isBestSeller: {
+      type: Boolean,
+      default: false
+    },
+
+    isTrending: {
+      type: Boolean,
+      default: false
+    },
+
+    showInAllProducts: {
+      type: Boolean,
+      default: true
+    },
+
+    colorImages: {
+      type: [
+        {
+          color: { type: String, trim: true },
+          hex: { type: String, trim: true, default: "#000000" },
+          image: { type: String, trim: true },
+        },
+      ],
+      default: [],
+    },
+
+    specifications: {
+      type: [
+        {
+          key: { type: String, trim: true },
+          value: { type: String, trim: true },
+        },
+      ],
+      default: [],
+    },
+
     isActive: {
       type: Boolean,
       default: true

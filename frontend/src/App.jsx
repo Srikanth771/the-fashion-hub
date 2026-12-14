@@ -16,10 +16,12 @@ import ContactUsPage from "./pages/ContactUsPage";
 import CategoryProductsPage from "./pages/CategoryProductsPage";
 import ScrollToTop from "./components/common/ScrollToTop";
 import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import Wishlist from "./pages/Wishlist";
 import Notifications from "./pages/Notifications";
+import BuyerDashboard from "./pages/BuyerDashboard";
 
 // Admin imports
 import AdminLogin from "./pages/admin/AdminLogin";
@@ -36,6 +38,8 @@ import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminNotifications from "./pages/admin/AdminNotifications";
 import AdminPOSBilling from "./pages/admin/AdminPOSBilling";
+import AdminAds from "./pages/admin/AdminAds";
+import OrderSuccess from "./pages/OrderSuccess";
 
 function App() {
   return (
@@ -55,6 +59,8 @@ function App() {
           <Route path="/about-us" element={<AboutUsPage />} />
           <Route path="/contact" element={<ContactUsPage />} />
           <Route path="/contact-us" element={<ContactUsPage />} />
+          <Route path="/help" element={<ContactUsPage />} />
+          <Route path="/order-success/:orderId" element={<OrderSuccess />} />
 
           <Route
             path="/category/:categoryName"
@@ -69,10 +75,21 @@ function App() {
           <Route path="/products/:id" element={<ProductDetails />} />
 
           <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/notifications" element={<Notifications />} />
+          <Route path="/profile" element={<BuyerDashboard />} />
+          {/* Redirect legacy nav links → buyer dashboard tabs */}
+          <Route
+            path="/orders"
+            element={<Navigate to="/profile?tab=orders" replace />}
+          />
+          <Route
+            path="/track-order"
+            element={<Navigate to="/profile?tab=track-order" replace />}
+          />
         </Route>
 
         {/* ADMIN LOGIN - WITHOUT CUSTOMER LAYOUT */}
@@ -101,7 +118,7 @@ function App() {
           <Route path="settings" element={<AdminSettings />} />
           <Route path="notifications" element={<AdminNotifications />} />
           <Route path="pos-billing" element={<AdminPOSBilling />} />
-          
+          <Route path="ads" element={<AdminAds />} />
         </Route>
 
         {/* INVALID URL */}

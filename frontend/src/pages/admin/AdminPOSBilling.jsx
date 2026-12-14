@@ -74,6 +74,8 @@ const AdminPOSBilling = () => {
 
   const [discount, setDiscount] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState("Cash");
+  const [upiStatus, setUpiStatus] = useState("idle");
+  const [upiError, setUpiError] = useState("");
   const [message, setMessage] = useState("");
   const [generatedBill, setGeneratedBill] = useState(null);
 
@@ -317,6 +319,8 @@ const AdminPOSBilling = () => {
     setCustomerEmail("");
     setDiscount(0);
     setPaymentMethod("Cash");
+    setUpiStatus("idle");
+    setUpiError("");
     setGeneratedBill(null);
     setShowReceipt(false);
     setMessage("");
@@ -1252,7 +1256,11 @@ const AdminPOSBilling = () => {
                   <button
                     key={method.name}
                     type="button"
-                    onClick={() => setPaymentMethod(method.name)}
+                    onClick={() => {
+                      setPaymentMethod(method.name);
+                      setUpiStatus(method.name === "UPI" ? "scanning" : "idle");
+                      setUpiError("");
+                    }}
                     className={`relative flex flex-col items-center justify-center gap-1.5 rounded-lg border p-2.5 text-center transition ${
                       active
                         ? "border-[#142b4a] bg-blue-50 ring-1 ring-[#142b4a]"
@@ -1310,6 +1318,74 @@ const AdminPOSBilling = () => {
                 </span>
               </div>
             </div>
+
+            {/* PHONEPE UPI SCANNER */}
+            {paymentMethod === "UPI" && !generatedBill && (
+              <div className="mt-3 rounded-xl border border-purple-200 bg-purple-50/60 p-4 text-center">
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#5f259f] px-3 py-1 text-xs font-bold text-white">
+                  <Smartphone size={13} />
+                  PhonePe UPI Scanner
+                </div>
+
+                {cart.length === 0 ? (
+                  <p className="mt-3 text-xs text-slate-500">
+                    Add products to the bill to generate the PhonePe QR code.
+                  </p>
+                ) : (
+                  <>
+                    <div className="mx-auto mt-3 w-40 h-40 rounded-xl bg-white p-2 shadow-sm border border-purple-100 flex items-center justify-center">
+                      <img
+                        src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(
+                          `upi://pay?pa=thefashionhubmens@ybl&pn=The%20Fashion%20Hub&am=${Number(
+                            totalAmount || 0
+                          ).toFixed(2)}&cu=INR`
+                        )}`}
+                        alt="PhonePe UPI QR Scanner"
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                    <p className="mt-2 text-xs font-semibold text-slate-700">
+                      UPI ID: <span className="text-[#5f259f]">thefashionhubmens@ybl</span>
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      Scan with PhonePe / any UPI app to pay {currency(totalAmount)}
+                    </p>
+
+                    {upiStatus === "error" && upiError && (
+                      <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+                        {upiError}
+                      </div>
+                    )}
+
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUpiStatus("success");
+                          setUpiError("");
+                          generateBill();
+                        }}
+                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3 py-2 text-xs font-bold text-white transition cursor-pointer"
+                      >
+                        Payment Successful
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUpiStatus("error");
+                          setUpiError(
+                            "UPI payment failed or was cancelled. Please retry or select Cash/Card."
+                          );
+                        }}
+                        className="rounded-lg border border-red-300 bg-white hover:bg-red-50 px-3 py-2 text-xs font-bold text-red-600 transition cursor-pointer"
+                      >
+                        Payment Failed
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
 
             {/* GENERATE BILL */}
             <button

@@ -269,8 +269,13 @@ async function seedProducts() {
 
       for (const color of item.colors) {
         for (const size of item.sizes) {
+          const slugPrefix = item.slug
+            .split("-")
+            .map((w) => w.slice(0, 4))
+            .join("")
+            .slice(0, 12);
           const sku = (
-            item.slug.substring(0, 8) +
+            slugPrefix +
             "-" +
             color.substring(0, 3) +
             "-" +
@@ -319,15 +324,16 @@ async function seedProducts() {
       for (const variant of variants) {
         await Inventory.findOneAndUpdate(
           {
-            product: product._id,
             sku: variant.sku
           },
           {
-            $setOnInsert: {
+            $set: {
               product: product._id,
-              sku: variant.sku,
               size: variant.size,
-              color: variant.color,
+              color: variant.color
+            },
+            $setOnInsert: {
+              sku: variant.sku,
               quantity: 20,
               reservedQuantity: 0,
               reorderLevel: 5

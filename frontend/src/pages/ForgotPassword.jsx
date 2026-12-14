@@ -8,6 +8,7 @@ import {
   AlertCircle,
   Loader2,
 } from "lucide-react";
+import { forgotPasswordApi } from "../services/api";
 
 const ForgotPassword = () => {
   const navigate = useNavigate();
@@ -36,31 +37,7 @@ const ForgotPassword = () => {
     try {
       setLoading(true);
 
-      // ==========================================
-      // BACKEND API
-      // ==========================================
-
-      // Replace this URL with your actual backend URL
-      const response = await fetch(
-        "http://localhost:5000/api/auth/forgot-password",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            email: email.trim(),
-          }),
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.message || "Unable to process your request."
-        );
-      }
+      const data = await forgotPasswordApi(email.trim());
 
       setSuccess(
         data.message ||

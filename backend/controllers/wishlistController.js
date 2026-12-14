@@ -1,6 +1,21 @@
 
 const Wishlist = require("../models/Wishlist");
 const asyncHandler = require("../middleware/asyncHandler");
+const { attachCategories, attachInventory } = require("./productController");
+
+const enrichWishlist = async (wishlist) => {
+  const plain = wishlist.toObject ? wishlist.toObject() : wishlist;
+  const activeProducts = (plain.products || [])
+    .filter((p) => p && p._id && p.isActive !== false);
+
+  if (!activeProducts.length) {
+    return { ...plain, products: [] };
+  }
+
+  const withCategories = await attachCategories(activeProducts);
+  const withInventory = await attachInventory(withCategories);
+  return { ...plain, products: withInventory };
+};
 
 exports.getWishlist = asyncHandler(async (req, res) => {
   let wishlist = await Wishlist.findOne({
@@ -14,9 +29,11 @@ exports.getWishlist = asyncHandler(async (req, res) => {
     });
   }
 
+  const enriched = await enrichWishlist(wishlist);
+
   res.json({
     success: true,
-    data: wishlist
+    data: enriched
   });
 });
 
@@ -32,10 +49,12 @@ exports.addToWishlist = asyncHandler(async (req, res) => {
     { new: true, upsert: true }
   ).populate("products");
 
+  const enriched = await enrichWishlist(wishlist);
+
   res.json({
     success: true,
     message: "Product added to wishlist",
-    data: wishlist
+    data: enriched
   });
 });
 
@@ -51,9 +70,11 @@ exports.removeFromWishlist = asyncHandler(async (req, res) => {
     throw new Error("Wishlist not found");
   }
 
+  const enriched = await enrichWishlist(wishlist);
+
   res.json({
     success: true,
     message: "Product removed",
-    data: wishlist
+    data: enriched
   });
 });

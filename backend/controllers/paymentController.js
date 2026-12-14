@@ -37,6 +37,17 @@ exports.createPayment = asyncHandler(async (req, res) => {
   });
 });
 
+exports.getMyPayments = asyncHandler(async (req, res) => {
+  const payments = await Payment.find({ user: req.user._id })
+    .populate("order", "orderNumber totalAmount orderStatus paymentMethod createdAt")
+    .sort({ createdAt: -1 });
+
+  res.json({
+    success: true,
+    data: payments
+  });
+});
+
 exports.getPayments = asyncHandler(async (req, res) => {
   const payments = await Payment.find()
     .populate("order", "orderNumber totalAmount")

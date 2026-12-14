@@ -15,17 +15,43 @@ const app = express();
 // MIDDLEWARE
 // ======================================
 
-app.use(helmet());
+app.use(
+  helmet({
+    crossOriginOpenerPolicy: {
+      policy: "same-origin-allow-popups",
+    },
+  })
+);
+
+// Allow any localhost port in development (Vite picks a free port)
+const allowedOrigins = [
+  process.env.CLIENT_URL || "http://localhost:5173",
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "http://localhost:5175",
+  "http://localhost:5176",
+  "http://localhost:5177",
+];
 
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: (origin, callback) => {
+      // Allow requests with no origin (mobile apps, curl, Postman)
+      if (!origin) return callback(null, true);
+      if (
+        allowedOrigins.includes(origin) ||
+        /^http:\/\/localhost:\d+$/.test(origin)
+      ) {
+        return callback(null, true);
+      }
+      callback(new Error(`CORS blocked: ${origin}`));
+    },
     credentials: true,
   })
 );
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "25mb" }));
+app.use(express.urlencoded({ extended: true, limit: "25mb" }));
 app.use(cookieParser());
 
 if (process.env.NODE_ENV !== "production") {
@@ -45,12 +71,20 @@ app.get("/", (req, res) => {
 
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/users", require("./routes/userRoutes"));
-
-// Keep your existing routes here
 app.use("/api/products", require("./routes/productRoutes"));
 app.use("/api/categories", require("./routes/categoryRoutes"));
-
-// Add the other existing route mounts from your project here.
+app.use("/api/cart", require("./routes/cartRoutes"));
+app.use("/api/wishlist", require("./routes/wishlistRoutes"));
+app.use("/api/orders", require("./routes/orderRoutes"));
+app.use("/api/addresses", require("./routes/addressRoutes"));
+app.use("/api/payments", require("./routes/paymentRoutes"));
+app.use("/api/notifications", require("./routes/notificationRoutes"));
+app.use("/api/reviews", require("./routes/reviewRoutes"));
+app.use("/api/coupons", require("./routes/couponRoutes"));
+app.use("/api/inventory", require("./routes/inventoryRoutes"));
+app.use("/api/dashboard", require("./routes/dashboardRoutes"));
+app.use("/api/ads", require("./routes/adBannerRoutes"));
+app.use("/api/settings", require("./routes/settingsRoutes"));
 
 // ======================================
 // ERROR HANDLING
@@ -88,3 +122,4 @@ connectDB()
     console.error("Database connection failed:", error);
     process.exit(1);
   });
+

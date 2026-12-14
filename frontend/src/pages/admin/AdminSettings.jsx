@@ -1,283 +1,414 @@
-
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Store,
-  Mail,
-  IndianRupee,
-  ReceiptText,
   Truck,
-  CreditCard,
+  KeyRound,
   Save,
-  Settings,
+  RefreshCw,
 } from "lucide-react";
+import apiRequest from "../../services/api";
 
-const AdminSettings = () => {
+export default function AdminSettings() {
+  const navigate = useNavigate();
+
   const [settings, setSettings] = useState({
-    storeName: "The Fashion Hub",
-    supportEmail: "support@fashionhub.com",
-    currency: "INR (₹)",
+    shopName: "The Fashion Hub",
+    supportEmail: "thefashionhubmens@gmail.com",
+    contactPhone: "+91 6309382716",
+    currency: "INR (₹) - Indian Rupee",
     gstNumber: "",
-    freeShipping: "999",
-    returnWindow: "7",
-    paymentGateway: "Razorpay",
+    freeShippingAbove: 999,
+    returnWindowDays: 14,
     shippingPartner: "Delhivery",
   });
 
-  const [saved, setSaved] = useState(false);
+  const [pwForm, setPwForm] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
 
-  const handleChange = (e) => {
-    setSettings({
-      ...settings,
-      [e.target.name]: e.target.value,
-    });
-    setSaved(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [changingPw, setChangingPw] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const loadSettings = async () => {
+    try {
+      setLoading(true);
+      setError("");
+      const res = await apiRequest("/settings", { method: "GET" });
+      if (res?.data) {
+        setSettings((prev) => ({ ...prev, ...res.data }));
+      }
+    } catch (err) {
+      setError(err.message || "Failed to load settings");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleSubmit = (e) => {
+  useEffect(() => {
+    loadSettings();
+  }, []);
+
+  const handleSaveSettings = async (e) => {
     e.preventDefault();
-    localStorage.setItem("fashionHubSettings", JSON.stringify(settings));
-    setSaved(true);
+    try {
+      setSaving(true);
+      setError("");
+      setSuccess("");
+      await apiRequest("/settings", {
+        method: "PUT",
+        body: JSON.stringify(settings),
+      });
+      setSuccess("Store settings saved to database!");
+      setTimeout(() => setSuccess(""), 3000);
+    } catch (err) {
+      setError(err.message || "Failed to save settings");
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const inputClass =
-    "w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-800 outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-100 transition";
+  const handlePasswordChange = async (e) => {
+    e.preventDefault();
+    setError("");
+    setSuccess("");
 
-  const labelClass =
-    "block text-sm font-medium text-gray-700 mb-1.5";
+    if (!pwForm.currentPassword || pwForm.newPassword.length < 6) {
+      setError("Enter current password and new password (min 6 characters).");
+      return;
+    }
+    if (pwForm.newPassword !== pwForm.confirmPassword) {
+      setError("New passwords do not match.");
+      return;
+    }
+
+    try {
+      setChangingPw(true);
+      const res = await apiRequest("/settings/change-admin-password", {
+        method: "POST",
+        body: JSON.stringify({
+          currentPassword: pwForm.currentPassword,
+          newPassword: pwForm.newPassword,
+        }),
+      });
+      setSuccess(res.message || "Password updated! Redirecting to login...");
+      sessionStorage.removeItem("fashionHubAdminDemo");
+      setTimeout(() => navigate("/admin/login", { replace: true }), 1800);
+    } catch (err) {
+      setError(err.message || "Failed to update admin password");
+    } finally {
+      setChangingPw(false);
+    }
+  };
 
   return (
-    <div className="max-w-5xl space-y-5">
-      {/* Page Header */}
-      <div>
-        <div className="flex items-center gap-2">
-          <Settings size={20} className="text-[#172554]" />
-          <h1 className="text-xl font-bold text-gray-900">
-            Settings
-          </h1>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold text-[#141e32]">Settings</h1>
+          <p className="mt-0.5 text-xs text-gray-500">
+            Manage store preferences, business details, and admin security in MongoDB.
+          </p>
         </div>
-        <p className="text-sm text-gray-500 mt-1">
-          Manage your store preferences and business information
-        </p>
+        <button
+          type="button"
+          onClick={loadSettings}
+          className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-50 cursor-pointer"
+        >
+          <RefreshCw size={14} />
+          Refresh
+        </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-
-        {/* Store Information */}
-        <section className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-          <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-100">
-            <div className="p-2 bg-blue-50 rounded-lg">
-              <Store size={18} className="text-[#172554]" />
-            </div>
-            <div>
-              <h2 className="text-sm font-semibold text-gray-900">
-                Store information
-              </h2>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Basic details about your business
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-5">
-            <div>
-              <label className={labelClass}>Store name</label>
-              <input
-                type="text"
-                name="storeName"
-                value={settings.storeName}
-                onChange={handleChange}
-                className={inputClass}
-                required
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>Support email</label>
-              <div className="relative">
-                <Mail size={16} className="absolute left-3 top-3 text-gray-400" />
-                <input
-                  type="email"
-                  name="supportEmail"
-                  value={settings.supportEmail}
-                  onChange={handleChange}
-                  className={`${inputClass} pl-9`}
-                  required
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className={labelClass}>Currency</label>
-              <select
-                name="currency"
-                value={settings.currency}
-                onChange={handleChange}
-                className={inputClass}
-              >
-                <option value="INR (₹)">INR (₹) - Indian Rupee</option>
-                <option value="USD ($)">USD ($) - US Dollar</option>
-                <option value="EUR (€)">EUR (€) - Euro</option>
-              </select>
-            </div>
-
-            <div>
-              <label className={labelClass}>GST number</label>
-              <div className="relative">
-                <ReceiptText size={16} className="absolute left-3 top-3 text-gray-400" />
-                <input
-                  type="text"
-                  name="gstNumber"
-                  value={settings.gstNumber}
-                  onChange={handleChange}
-                  placeholder="Enter GSTIN"
-                  maxLength={15}
-                  className={`${inputClass} pl-9`}
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Shipping & Returns */}
-        <section className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-          <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-100">
-            <div className="p-2 bg-blue-50 rounded-lg">
-              <Truck size={18} className="text-[#172554]" />
-            </div>
-            <div>
-              <h2 className="text-sm font-semibold text-gray-900">
-                Shipping & returns
-              </h2>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Configure delivery and return preferences
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-5">
-            <div>
-              <label className={labelClass}>
-                Free shipping above (₹)
-              </label>
-              <input
-                type="number"
-                name="freeShipping"
-                min="0"
-                value={settings.freeShipping}
-                onChange={handleChange}
-                className={inputClass}
-              />
-              <p className="text-xs text-gray-400 mt-1">
-                Orders above this amount qualify for free delivery.
-              </p>
-            </div>
-
-            <div>
-              <label className={labelClass}>
-                Return window (days)
-              </label>
-              <input
-                type="number"
-                name="returnWindow"
-                min="0"
-                value={settings.returnWindow}
-                onChange={handleChange}
-                className={inputClass}
-              />
-              <p className="text-xs text-gray-400 mt-1">
-                Number of days customers can request a return.
-              </p>
-            </div>
-
-            <div className="md:col-span-2">
-              <label className={labelClass}>Shipping partner</label>
-              <select
-                name="shippingPartner"
-                value={settings.shippingPartner}
-                onChange={handleChange}
-                className={inputClass}
-              >
-                <option value="Delhivery">Delhivery</option>
-                <option value="Shiprocket">Shiprocket</option>
-              </select>
-            </div>
-          </div>
-        </section>
-
-        {/* Payment Settings */}
-        <section className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-          <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-100">
-            <div className="p-2 bg-blue-50 rounded-lg">
-              <CreditCard size={18} className="text-[#172554]" />
-            </div>
-            <div>
-              <h2 className="text-sm font-semibold text-gray-900">
-                Payment settings
-              </h2>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Select your preferred payment gateway
-              </p>
-            </div>
-          </div>
-
-          <div className="p-5">
-            <label className={labelClass}>Payment gateway</label>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {["Razorpay", "Stripe"].map((gateway) => (
-                <label
-                  key={gateway}
-                  className={`flex items-center gap-3 border rounded-lg p-3 cursor-pointer transition ${
-                    settings.paymentGateway === gateway
-                      ? "border-[#172554] bg-blue-50"
-                      : "border-gray-200 hover:border-gray-400"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="paymentGateway"
-                    value={gateway}
-                    checked={settings.paymentGateway === gateway}
-                    onChange={handleChange}
-                    className="accent-[#172554]"
-                  />
-                  <span className="text-sm font-medium text-gray-800">
-                    {gateway}
-                  </span>
-                  {settings.paymentGateway === gateway && (
-                    <span className="ml-auto text-xs text-blue-800 font-medium">
-                      Selected
-                    </span>
-                  )}
-                </label>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Save Button */}
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-xs text-gray-500">
-            Review your changes before saving.
-          </p>
-
-          <button
-            type="submit"
-            className="flex items-center gap-2 bg-[#172554] hover:bg-[#1e3a8a] text-white px-5 py-2.5 rounded-lg text-sm font-medium transition"
-          >
-            <Save size={16} />
-            Save changes
-          </button>
+      {error && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700">
+          {error}
         </div>
+      )}
+      {success && (
+        <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-2.5 text-xs font-semibold text-green-700">
+          {success}
+        </div>
+      )}
 
-        {saved && (
-          <p className="text-sm text-green-700 text-right">
-            Settings saved successfully.
-          </p>
-        )}
-      </form>
+      {loading ? (
+        <div className="rounded-2xl border border-gray-100 bg-white p-10 text-center text-xs text-gray-500">
+          Loading store settings from database...
+        </div>
+      ) : (
+        <>
+          <form onSubmit={handleSaveSettings} className="space-y-5">
+            {/* STORE INFORMATION */}
+            <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm space-y-4">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                  <Store size={18} />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-[#141e32]">
+                    Store Information
+                  </h2>
+                  <p className="text-[11px] text-gray-400">
+                    Basic details about your business
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <label className="block font-semibold text-gray-600 mb-1">
+                    Shop Name
+                  </label>
+                  <input
+                    type="text"
+                    value={settings.shopName}
+                    onChange={(e) =>
+                      setSettings((p) => ({ ...p, shopName: e.target.value }))
+                    }
+                    className="w-full rounded-lg border border-gray-200 px-3 py-2 outline-none focus:border-[#b88a3b]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-gray-600 mb-1">
+                    Support Mail ID
+                  </label>
+                  <input
+                    type="email"
+                    value={settings.supportEmail}
+                    onChange={(e) =>
+                      setSettings((p) => ({
+                        ...p,
+                        supportEmail: e.target.value,
+                      }))
+                    }
+                    className="w-full rounded-lg border border-gray-200 px-3 py-2 outline-none focus:border-[#b88a3b]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-gray-600 mb-1">
+                    Contact Number
+                  </label>
+                  <input
+                    type="text"
+                    value={settings.contactPhone}
+                    onChange={(e) =>
+                      setSettings((p) => ({
+                        ...p,
+                        contactPhone: e.target.value,
+                      }))
+                    }
+                    className="w-full rounded-lg border border-gray-200 px-3 py-2 outline-none focus:border-[#b88a3b]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-gray-600 mb-1">
+                    Currency
+                  </label>
+                  <select
+                    value={settings.currency}
+                    onChange={(e) =>
+                      setSettings((p) => ({ ...p, currency: e.target.value }))
+                    }
+                    className="w-full rounded-lg border border-gray-200 px-3 py-2 outline-none focus:border-[#b88a3b]"
+                  >
+                    <option value="INR (₹) - Indian Rupee">
+                      INR (₹) - Indian Rupee
+                    </option>
+                    <option value="USD ($) - US Dollar">
+                      USD ($) - US Dollar
+                    </option>
+                  </select>
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block font-semibold text-gray-600 mb-1">
+                    GST Number
+                  </label>
+                  <input
+                    type="text"
+                    value={settings.gstNumber}
+                    onChange={(e) =>
+                      setSettings((p) => ({
+                        ...p,
+                        gstNumber: e.target.value.toUpperCase(),
+                      }))
+                    }
+                    placeholder="Enter GSTIN"
+                    className="w-full rounded-lg border border-gray-200 px-3 py-2 uppercase outline-none focus:border-[#b88a3b]"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* SHIPPING & RETURNS */}
+            <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm space-y-4">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-amber-50 text-[#b88a3b] flex items-center justify-center">
+                  <Truck size={18} />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-[#141e32]">
+                    Shipping & Returns
+                  </h2>
+                  <p className="text-[11px] text-gray-400">
+                    Configure delivery and return preferences
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                <div>
+                  <label className="block font-semibold text-gray-600 mb-1">
+                    Free Shipping Above (₹)
+                  </label>
+                  <input
+                    type="number"
+                    value={settings.freeShippingAbove}
+                    onChange={(e) =>
+                      setSettings((p) => ({
+                        ...p,
+                        freeShippingAbove: Number(e.target.value || 0),
+                      }))
+                    }
+                    className="w-full rounded-lg border border-gray-200 px-3 py-2 outline-none focus:border-[#b88a3b]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-gray-600 mb-1">
+                    Return Window (Days)
+                  </label>
+                  <input
+                    type="number"
+                    value={settings.returnWindowDays}
+                    onChange={(e) =>
+                      setSettings((p) => ({
+                        ...p,
+                        returnWindowDays: Number(e.target.value || 0),
+                      }))
+                    }
+                    className="w-full rounded-lg border border-gray-200 px-3 py-2 outline-none focus:border-[#b88a3b]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-gray-600 mb-1">
+                    Shipping Partner
+                  </label>
+                  <select
+                    value={settings.shippingPartner}
+                    onChange={(e) =>
+                      setSettings((p) => ({
+                        ...p,
+                        shippingPartner: e.target.value,
+                      }))
+                    }
+                    className="w-full rounded-lg border border-gray-200 px-3 py-2 outline-none focus:border-[#b88a3b]"
+                  >
+                    <option value="Delhivery">Delhivery</option>
+                    <option value="BlueDart">BlueDart</option>
+                    <option value="DTDC">DTDC</option>
+                    <option value="Shiprocket">Shiprocket</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex justify-end pt-2">
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#141e32] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#26364d] disabled:opacity-50 cursor-pointer"
+                >
+                  <Save size={14} />
+                  {saving ? "Saving..." : "Save Store Settings"}
+                </button>
+              </div>
+            </div>
+          </form>
+
+          {/* ADMIN PASSWORD CHANGE */}
+          <form
+            onSubmit={handlePasswordChange}
+            className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm space-y-4"
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                <KeyRound size={18} />
+              </div>
+              <div>
+                <h2 className="text-sm font-bold text-[#141e32]">
+                  Admin Password Change
+                </h2>
+                <p className="text-[11px] text-gray-400">
+                  Updated password is emailed to thefashionhubmens@gmail.com and requires re-login.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+              <div>
+                <label className="block font-semibold text-gray-600 mb-1">
+                  Current Password
+                </label>
+                <input
+                  type="password"
+                  value={pwForm.currentPassword}
+                  onChange={(e) =>
+                    setPwForm((p) => ({
+                      ...p,
+                      currentPassword: e.target.value,
+                    }))
+                  }
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2 outline-none focus:border-[#b88a3b]"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-gray-600 mb-1">
+                  New Password
+                </label>
+                <input
+                  type="password"
+                  value={pwForm.newPassword}
+                  onChange={(e) =>
+                    setPwForm((p) => ({ ...p, newPassword: e.target.value }))
+                  }
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2 outline-none focus:border-[#b88a3b]"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-gray-600 mb-1">
+                  Confirm New Password
+                </label>
+                <input
+                  type="password"
+                  value={pwForm.confirmPassword}
+                  onChange={(e) =>
+                    setPwForm((p) => ({
+                      ...p,
+                      confirmPassword: e.target.value,
+                    }))
+                  }
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2 outline-none focus:border-[#b88a3b]"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={changingPw}
+                className="rounded-lg bg-rose-600 hover:bg-rose-700 px-5 py-2.5 text-xs font-semibold text-white disabled:opacity-50 cursor-pointer"
+              >
+                {changingPw
+                  ? "Updating Password..."
+                  : "Update Password & Send Mail"}
+              </button>
+            </div>
+          </form>
+        </>
+      )}
     </div>
   );
-};
-
-export default AdminSettings;
+}

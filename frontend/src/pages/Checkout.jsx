@@ -1,1909 +1,925 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import {
   ArrowLeft,
   ShoppingBag,
   MapPin,
-  User,
-  Phone,
-  Mail,
   CreditCard,
   Truck,
   ShieldCheck,
   CheckCircle2,
   Banknote,
   Smartphone,
+  Plus,
+  Tag,
+  X,
+  Loader2,
+  Package,
 } from "lucide-react";
 
-const Checkout = () => {
+import {
+  getAddressesApi,
+  createAddressApi,
+  validateCouponApi,
+  createOrderApi,
+  clearCartApi,
+} from "../services/api";
+import { getAuthUser } from "../utils/auth";
+import { fetchCartItems, clearAllCart } from "../utils/storeSync";
+
+/* ───────────────────────────────────────────────
+   Helpers
+─────────────────────────────────────────────── */
+const fmt = (n) =>
+  `₹${Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+
+const getItemPrice = (item) => {
+  const p = item.discountPrice ?? item.salePrice ?? item.price ?? 0;
+  return typeof p === "number"
+    ? p
+    : Number(String(p).replace(/[₹,\s]/g, "")) || 0;
+};
+
+/* ───────────────────────────────────────────────
+   Step indicators
+─────────────────────────────────────────────── */
+const STEPS = ["Cart", "Address", "Payment", "Confirm"];
+
+export default function Checkout() {
   const navigate = useNavigate();
+  const user = useState(() => getAuthUser())[0];
+  const isLoggedIn = Boolean(user);
 
-  /* =========================================================
-     STATE
-  ========================================================= */
-
+  /* ── State ── */
+  const [step, setStep] = useState(1); // 1=Address 2=Payment 3=Review
   const [cartItems, setCartItems] = useState([]);
+  const [cartLoading, setCartLoading] = useState(true);
 
-  const [formData, setFormData] = useState({
+  // Addresses
+  const [addresses, setAddresses] = useState([]);
+  const [addrLoading, setAddrLoading] = useState(false);
+  const [selectedAddressId, setSelectedAddressId] = useState(null);
+  const [showNewAddrForm, setShowNewAddrForm] = useState(false);
+  const [newAddr, setNewAddr] = useState({
     fullName: "",
     phone: "",
-    email: "",
-    address: "",
-    landmark: "",
+    addressLine1: "",
+    addressLine2: "",
     city: "",
     state: "",
     pincode: "",
-    addressType: "Home",
+    country: "India",
+    type: "Home",
   });
+  const [addrFormErr, setAddrFormErr] = useState({});
+  const [savingAddr, setSavingAddr] = useState(false);
 
+  // Payment
   const [paymentMethod, setPaymentMethod] = useState("cod");
-  const [errors, setErrors] = useState({});
-  const [orderPlaced, setOrderPlaced] = useState(false);
+
+  // Coupon
+  const [couponCode, setCouponCode] = useState("");
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [coupon, setCoupon] = useState(null); // { discount, discountType }
+  const [couponError, setCouponError] = useState("");
+
+  // Order
+  const [placing, setPlacing] = useState(false);
+  const [orderDone, setOrderDone] = useState(false);
+  const [orderId, setOrderId] = useState("");
   const [orderNumber, setOrderNumber] = useState("");
+  const [pageError, setPageError] = useState("");
 
-  /* =========================================================
-     LOAD CART
-  ========================================================= */
-
+  /* ── Load cart ── */
   useEffect(() => {
-    const savedCart = localStorage.getItem("fashionHubCart");
-
-    if (savedCart) {
+    (async () => {
+      setCartLoading(true);
       try {
-        const parsedCart = JSON.parse(savedCart);
-
-        if (Array.isArray(parsedCart) && parsedCart.length > 0) {
-          setCartItems(parsedCart);
-        } else {
+        const items = await fetchCartItems();
+        if (!items || items.length === 0) {
           navigate("/cart");
+          return;
         }
-      } catch (error) {
-        console.error("Invalid cart data:", error);
-        navigate("/cart");
+        setCartItems(items);
+      } catch {
+        const raw = localStorage.getItem("fashionHubCart");
+        const local = raw ? JSON.parse(raw) : [];
+        if (!local.length) {
+          navigate("/cart");
+          return;
+        }
+        setCartItems(local);
+      } finally {
+        setCartLoading(false);
       }
-    } else {
-      navigate("/cart");
-    }
+    })();
   }, [navigate]);
 
-  /* =========================================================
-     HANDLE INPUT
-  ========================================================= */
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-
-    if (errors[name]) {
-      setErrors((prev) => ({
-        ...prev,
-        [name]: "",
-      }));
-    }
-  };
-
-  /* =========================================================
-     PRICE FUNCTION
-  ========================================================= */
-
-  const getPrice = (item) => {
-    const price =
-      item.price ||
-      item.discountPrice ||
-      item.salePrice ||
-      0;
-
-    if (typeof price === "number") {
-      return price;
-    }
-
-    return (
-      Number(String(price).replace(/[₹,\s]/g, "")) || 0
-    );
-  };
-
-  /* =========================================================
-     PRICE FORMAT
-  ========================================================= */
-
-  const formatPrice = (price) => {
-    return `₹${price.toLocaleString("en-IN")}`;
-  };
-
-  /* =========================================================
-     TOTALS
-  ========================================================= */
-
-  const subtotal = cartItems.reduce(
-    (total, item) =>
-      total + getPrice(item) * (item.quantity || 1),
-    0
-  );
-
-  const deliveryCharge = subtotal >= 999 ? 0 : 49;
-
-  const total = subtotal + deliveryCharge;
-
-  /* =========================================================
-     VALIDATION
-  ========================================================= */
-
-  const validateForm = () => {
-    const newErrors = {};
-
-    if (!formData.fullName.trim()) {
-      newErrors.fullName = "Please enter your full name.";
-    }
-
-    if (!formData.phone.trim()) {
-      newErrors.phone = "Please enter your mobile number.";
-    } else if (!/^[6-9]\d{9}$/.test(formData.phone)) {
-      newErrors.phone =
-        "Enter a valid 10-digit mobile number.";
-    }
-
-    if (!formData.email.trim()) {
-      newErrors.email = "Please enter your email address.";
-    } else if (
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)
-    ) {
-      newErrors.email = "Enter a valid email address.";
-    }
-
-    if (!formData.address.trim()) {
-      newErrors.address =
-        "Please enter your delivery address.";
-    }
-
-    if (!formData.city.trim()) {
-      newErrors.city = "Please enter your city.";
-    }
-
-    if (!formData.state.trim()) {
-      newErrors.state = "Please select your state.";
-    }
-
-    if (!formData.pincode.trim()) {
-      newErrors.pincode = "Please enter your pincode.";
-    } else if (!/^\d{6}$/.test(formData.pincode)) {
-      newErrors.pincode =
-        "Enter a valid 6-digit pincode.";
-    }
-
-    setErrors(newErrors);
-
-    return Object.keys(newErrors).length === 0;
-  };
-
-  /* =========================================================
-     PLACE ORDER
-  ========================================================= */
-
-  const handlePlaceOrder = () => {
-    if (!validateForm()) {
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth",
-      });
-
+  /* ── Load addresses ── */
+  const loadAddresses = useCallback(async () => {
+    if (!isLoggedIn) {
+      setAddresses([]);
+      setAddrLoading(false);
       return;
     }
 
-    const generatedOrderNumber = `FH${Date.now()
-      .toString()
-      .slice(-8)}`;
+    setAddrLoading(true);
 
-    const order = {
-      orderNumber: generatedOrderNumber,
+    try {
+      const res = await getAddressesApi();
 
-      customer: {
-        ...formData,
-      },
+      const list = Array.isArray(res?.data)
+        ? res.data
+        : Array.isArray(res?.addresses)
+          ? res.addresses
+          : [];
 
-      products: cartItems,
+      setAddresses(list);
 
-      paymentMethod,
+      setSelectedAddressId((currentId) => {
+        if (currentId && list.some((a) => a._id === currentId)) {
+          return currentId;
+        }
 
-      subtotal,
+        const defaultAddress = list.find((a) => a.isDefault);
 
-      deliveryCharge,
+        return defaultAddress?._id || list[0]?._id || null;
+      });
+    } catch (error) {
+      console.error("Address load failed:", error);
+    } finally {
+      setAddrLoading(false);
+    }
+  }, [isLoggedIn]);
 
-      total,
+  useEffect(() => {
+    loadAddresses();
+  }, [loadAddresses]);
 
-      orderStatus: "Order Placed",
+  /* ── Totals ── */
+  const subtotal = cartItems.reduce(
+    (s, i) => s + getItemPrice(i) * (i.quantity || 1),
+    0,
+  );
+  const delivery = subtotal >= 999 ? 0 : 49;
 
-      createdAt: new Date().toISOString(),
-    };
+  let discountAmount = 0;
+  if (coupon) {
+    discountAmount =
+      coupon.discountType === "percent"
+        ? Math.round((subtotal * coupon.discount) / 100)
+        : coupon.discount;
+    discountAmount = Math.min(discountAmount, subtotal);
+  }
+  const total = subtotal + delivery - discountAmount;
 
-    /* =====================================================
-       SAVE ORDER
-    ===================================================== */
-
-    const existingOrders =
-      JSON.parse(
-        localStorage.getItem("fashionHubOrders")
-      ) || [];
-
-    localStorage.setItem(
-      "fashionHubOrders",
-      JSON.stringify([
-        ...existingOrders,
-        order,
-      ])
-    );
-
-    /* =====================================================
-       CLEAR CART
-    ===================================================== */
-
-    localStorage.removeItem("fashionHubCart");
-
-    window.dispatchEvent(
-      new Event("cartUpdated")
-    );
-
-    /* =====================================================
-       SHOW SUCCESS
-    ===================================================== */
-
-    setOrderNumber(generatedOrderNumber);
-    setOrderPlaced(true);
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+  /* ── Validate coupon ── */
+  const handleApplyCoupon = async () => {
+    if (!couponCode.trim()) return;
+    setCouponLoading(true);
+    setCouponError("");
+    try {
+      const res = await validateCouponApi(couponCode.trim(), subtotal);
+      if (res?.success) {
+        setCoupon(res.data);
+        setCouponError("");
+      } else {
+        setCouponError(res?.message || "Invalid coupon");
+        setCoupon(null);
+      }
+    } catch (e) {
+      setCouponError(e.message || "Invalid or expired coupon");
+      setCoupon(null);
+    } finally {
+      setCouponLoading(false);
+    }
   };
 
-  /* =========================================================
-     ORDER SUCCESS PAGE
-  ========================================================= */
+  /* ── Save new address ── */
+  const handleSaveAddress = async () => {
+    const errs = {};
+    if (!newAddr.fullName.trim()) errs.fullName = "Name required";
+    if (!newAddr.phone.trim()) errs.phone = "Phone required";
+    if (!newAddr.addressLine1.trim()) errs.addressLine1 = "Address required";
+    if (!newAddr.city.trim()) errs.city = "City required";
+    if (!newAddr.state.trim()) errs.state = "State required";
+    if (!newAddr.pincode.trim()) errs.pincode = "Pincode required";
+    setAddrFormErr(errs);
+    if (Object.keys(errs).length) return;
 
-  if (orderPlaced) {
+    setSavingAddr(true);
+    try {
+      const res = await createAddressApi(newAddr);
+      const created = res?.data || res?.address;
+      if (created) {
+        setAddresses((prev) => [...prev, created]);
+        setSelectedAddressId(created._id);
+        setShowNewAddrForm(false);
+        setNewAddr({
+          fullName: "",
+          phone: "",
+          addressLine1: "",
+          addressLine2: "",
+          city: "",
+          state: "",
+          pincode: "",
+          country: "India",
+          type: "Home",
+        });
+      }
+    } catch (e) {
+      setAddrFormErr({ general: e.message || "Failed to save address" });
+    } finally {
+      setSavingAddr(false);
+    }
+  };
+
+  /* ── Place order ── */
+  const handlePlaceOrder = async () => {
+    if (!selectedAddressId) {
+      setPageError("Please select a delivery address.");
+      setStep(1);
+      return;
+    }
+
+    const selectedAddr = addresses.find((a) => a._id === selectedAddressId);
+    if (!selectedAddr) {
+      setPageError("Selected address not found.");
+      return;
+    }
+
+    setPlacing(true);
+    setPageError("");
+
+    try {
+      const orderPayload = {
+        items: cartItems.map((item) => ({
+          product: item.product || item.productId || item._id,
+          name: item.name || item.productName,
+          quantity: item.quantity || 1,
+          price: getItemPrice(item),
+          image: item.image || item.images?.[0] || "",
+          size: item.size || item.selectedSize || "",
+          color: item.color || item.selectedColor || "",
+          sku: item.sku || "",
+        })),
+        shippingAddress: {
+          fullName: selectedAddr.fullName || selectedAddr.name,
+          phone: selectedAddr.phone,
+          addressLine1: selectedAddr.addressLine1 || selectedAddr.address,
+          addressLine2: selectedAddr.addressLine2 || "",
+          city: selectedAddr.city,
+          state: selectedAddr.state,
+          pincode: selectedAddr.pincode || selectedAddr.zip,
+          country: selectedAddr.country || "India",
+        },
+        paymentMethod,
+        couponCode: coupon ? couponCode.trim() : undefined,
+        subtotal,
+        deliveryCharge: delivery,
+        discount: discountAmount,
+        total,
+      };
+
+      const res = await createOrderApi(orderPayload);
+      if (!res?.success) throw new Error(res?.message || "Order failed");
+
+      const created = res.data;
+
+      const createdOrderId = created._id || created.id;
+
+      if (!createdOrderId) {
+        throw new Error(
+          "Order was created but the response did not contain an order ID.",
+        );
+      }
+
+      // Clear cart after successful order creation
+      try {
+        await clearCartApi();
+      } catch (error) {
+        console.error("Server cart clearing failed:", error);
+      }
+
+      clearAllCart();
+      window.dispatchEvent(new Event("cartUpdated"));
+
+      // Navigate to the separate success page
+      navigate(`/order-success/${createdOrderId}`, {
+        state: {
+          orderNumber: created.orderNumber || created.orderNo || createdOrderId,
+          paymentMethod,
+          total: created.totalAmount ?? created.total ?? total,
+        },
+      });
+
+      // Clear cart
+      try {
+        await clearCartApi();
+      } catch (_) {
+        /* ignore */
+      }
+      clearAllCart();
+      window.dispatchEvent(new Event("cartUpdated"));
+    } catch (e) {
+      setPageError(e.message || "Failed to place order. Please try again.");
+    } finally {
+      setPlacing(false);
+    }
+  };
+
+  /* ─────────────────────────────────────────
+     ORDER SUCCESS SCREEN
+  ───────────────────────────────────────── */
+  if (orderDone) {
     return (
-      <div className="min-h-screen bg-[#f8f6f0]">
-        {/* HEADER */}
-
-        <header className="bg-[#192b43]">
-          <div
-            className="
-              mx-auto
-              max-w-[1400px]
-              px-6
-              py-5
-              sm:px-8
-              lg:px-12
-            "
-          >
-            <Link to="/" className="inline-flex">
-              <span className="text-2xl font-bold text-white">
-                The{" "}
-                <span className="text-[#d6b94f]">
-                  Fashion Hub
-                </span>
-              </span>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+        <div className="bg-white rounded-3xl shadow-xl p-8 max-w-md w-full text-center">
+          <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-5">
+            <CheckCircle2 className="text-green-500" size={44} />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-800 mb-2">
+            Order Placed! 🎉
+          </h1>
+          <p className="text-gray-500 mb-1">
+            Your order has been confirmed successfully.
+          </p>
+          {orderNumber && (
+            <p className="text-sm font-medium text-[#D4AF37] mb-6">
+              Order #{orderNumber}
+            </p>
+          )}
+          <div className="flex flex-col sm:flex-row gap-3 mt-4">
+            <Link
+              to="/profile?tab=orders"
+              className="flex-1 bg-[#0B2341] text-white py-3 rounded-full font-semibold text-sm text-center hover:bg-[#1a3a60] transition"
+            >
+              Track My Order
+            </Link>
+            <Link
+              to="/"
+              className="flex-1 border border-gray-200 text-gray-700 py-3 rounded-full font-semibold text-sm text-center hover:bg-gray-50 transition"
+            >
+              Continue Shopping
             </Link>
           </div>
-        </header>
-
-        {/* SUCCESS */}
-
-        <main
-          className="
-            flex
-            min-h-[75vh]
-            items-center
-            justify-center
-            px-5
-            py-12
-          "
-        >
-          <div
-            className="
-              w-full
-              max-w-[650px]
-              rounded-3xl
-              border
-              border-gray-200
-              bg-white
-              p-7
-              text-center
-              shadow-sm
-              sm:p-10
-            "
-          >
-            {/* SUCCESS ICON */}
-
-            <div
-              className="
-                mx-auto
-                flex
-                h-20
-                w-20
-                items-center
-                justify-center
-                rounded-full
-                bg-green-50
-              "
-            >
-              <CheckCircle2
-                size={46}
-                className="text-green-600"
-              />
-            </div>
-
-            <h1
-              className="
-                mt-6
-                text-3xl
-                font-bold
-                text-[#192b43]
-              "
-            >
-              Order Placed Successfully!
-            </h1>
-
-            <p
-              className="
-                mx-auto
-                mt-3
-                max-w-[500px]
-                text-sm
-                leading-6
-                text-gray-500
-              "
-            >
-              Thank you for shopping with
-              The Fashion Hub. Your order
-              has been successfully placed.
-            </p>
-
-            {/* ORDER NUMBER */}
-
-            <div
-              className="
-                mx-auto
-                mt-7
-                max-w-[400px]
-                rounded-2xl
-                bg-[#f8f6f0]
-                p-5
-              "
-            >
-              <p
-                className="
-                  text-xs
-                  font-medium
-                  uppercase
-                  tracking-wider
-                  text-gray-500
-                "
-              >
-                Order Number
-              </p>
-
-              <p
-                className="
-                  mt-2
-                  text-2xl
-                  font-bold
-                  tracking-wide
-                  text-[#192b43]
-                "
-              >
-                #{orderNumber}
-              </p>
-            </div>
-
-            {/* BUTTONS */}
-
-            <div
-              className="
-                mt-8
-                flex
-                flex-col
-                gap-3
-                sm:flex-row
-                sm:justify-center
-              "
-            >
-              <Link
-                to="/products"
-                className="
-                  inline-flex
-                  items-center
-                  justify-center
-                  gap-2
-                  rounded-xl
-                  bg-[#192b43]
-                  px-6
-                  py-3.5
-                  font-semibold
-                  text-white
-                  transition
-                  hover:bg-[#243b59]
-                "
-              >
-                <ShoppingBag size={18} />
-                Continue Shopping
-              </Link>
-
-              <Link
-                to="/"
-                className="
-                  inline-flex
-                  items-center
-                  justify-center
-                  rounded-xl
-                  border
-                  border-gray-200
-                  px-6
-                  py-3.5
-                  font-semibold
-                  text-[#192b43]
-                  transition
-                  hover:bg-gray-50
-                "
-              >
-                Go to Home
-              </Link>
-            </div>
-          </div>
-        </main>
+        </div>
       </div>
     );
   }
 
-  /* =========================================================
-     CHECKOUT PAGE
-  ========================================================= */
+  /* ─────────────────────────────────────────
+     LOADING
+  ───────────────────────────────────────── */
+  if (cartLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <Loader2 className="animate-spin text-[#D4AF37]" size={40} />
+      </div>
+    );
+  }
 
+  /* ─────────────────────────────────────────
+     MAIN CHECKOUT
+  ───────────────────────────────────────── */
   return (
-    <div className="min-h-screen bg-[#f8f6f0]">
-      {/* HEADER */}
-
-      <header className="bg-[#192b43]">
-        <div
-          className="
-            mx-auto
-            flex
-            max-w-[1400px]
-            items-center
-            justify-between
-            px-6
-            py-5
-            sm:px-8
-            lg:px-12
-          "
-        >
-          {/* LOGO */}
-
-          <Link to="/" className="inline-flex">
-            <span className="text-2xl font-bold text-white">
-              The{" "}
-              <span className="text-[#d6b94f]">
-                Fashion Hub
-              </span>
-            </span>
-          </Link>
-
-          {/* BACK TO CART */}
-
-          <Link
-            to="/cart"
-            className="
-              hidden
-              items-center
-              gap-2
-              text-sm
-              font-medium
-              text-white/80
-              transition
-              hover:text-[#d6b94f]
-              sm:flex
-            "
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-[#0B2341] text-white px-4 py-4">
+        <div className="max-w-6xl mx-auto flex items-center gap-4">
+          <button
+            onClick={() => navigate(-1)}
+            className="p-2 rounded-full hover:bg-white/10 transition"
           >
-            <ArrowLeft size={17} />
-            Back to Cart
-          </Link>
-        </div>
-      </header>
+            <ArrowLeft size={20} />
+          </button>
+          <h1 className="text-lg font-bold">Checkout</h1>
 
-      {/* MAIN */}
-
-      <main
-        className="
-          mx-auto
-          max-w-[1400px]
-          px-5
-          py-8
-          sm:px-8
-          sm:py-10
-          lg:px-12
-          lg:py-12
-        "
-      >
-        {/* PAGE TITLE */}
-
-        <div className="mb-8">
-          <div className="flex items-center gap-3">
-            <div
-              className="
-                flex
-                h-11
-                w-11
-                items-center
-                justify-center
-                rounded-xl
-                bg-[#d6b94f]/15
-              "
-            >
-              <CreditCard
-                size={22}
-                className="text-[#b59632]"
-              />
-            </div>
-
-            <div>
-              <h1
-                className="
-                  text-2xl
-                  font-bold
-                  text-[#192b43]
-                  sm:text-3xl
-                "
-              >
-                Checkout
-              </h1>
-
-              <p className="text-sm text-gray-500">
-                Complete your order details
-              </p>
-            </div>
+          {/* Step indicators */}
+          <div className="hidden sm:flex items-center gap-2 ml-auto text-xs">
+            {STEPS.map((s, i) => (
+              <React.Fragment key={s}>
+                {i > 0 && (
+                  <div
+                    className={`h-px w-8 ${i < step + 1 ? "bg-[#D4AF37]" : "bg-white/30"}`}
+                  />
+                )}
+                <span
+                  className={`px-2 py-0.5 rounded-full font-medium ${
+                    i === step - 1
+                      ? "bg-[#D4AF37] text-black"
+                      : i < step - 1
+                        ? "text-green-400"
+                        : "text-white/50"
+                  }`}
+                >
+                  {s}
+                </span>
+              </React.Fragment>
+            ))}
           </div>
         </div>
+      </div>
 
-        {/* CHECKOUT GRID */}
+      <div className="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* ── LEFT / MAIN ── */}
+        <div className="lg:col-span-2 space-y-5">
+          {/* ── STEP 1: ADDRESS ── */}
+          <section className="bg-white rounded-2xl shadow-sm p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-bold text-gray-800 flex items-center gap-2">
+                <MapPin size={18} className="text-[#D4AF37]" />
+                Delivery Address
+              </h2>
+              {!user && (
+                <Link to="/login" className="text-sm text-blue-600 font-medium">
+                  Login to use saved addresses →
+                </Link>
+              )}
+            </div>
 
-        <div
-          className="
-            grid
-            grid-cols-1
-            gap-7
-            lg:grid-cols-[1fr_390px]
-          "
-        >
-          {/* LEFT SIDE */}
-
-          <div className="space-y-6">
-            {/* CUSTOMER INFORMATION */}
-
-            <section
-              className="
-                rounded-2xl
-                border
-                border-gray-200
-                bg-white
-                p-5
-                shadow-sm
-                sm:p-6
-              "
-            >
-              <div
-                className="
-                  flex
-                  items-center
-                  gap-3
-                  border-b
-                  border-gray-100
-                  pb-5
-                "
-              >
-                <div
-                  className="
-                    flex
-                    h-10
-                    w-10
-                    items-center
-                    justify-center
-                    rounded-xl
-                    bg-[#d6b94f]/15
-                  "
-                >
-                  <User
-                    size={19}
-                    className="text-[#b59632]"
-                  />
-                </div>
-
-                <div>
-                  <h2 className="font-bold text-[#192b43]">
-                    Customer Information
-                  </h2>
-
-                  <p className="mt-0.5 text-xs text-gray-500">
-                    Enter your contact details
-                  </p>
-                </div>
+            {addrLoading ? (
+              <div className="flex justify-center py-6">
+                <Loader2 className="animate-spin text-gray-400" size={24} />
               </div>
-
-              <div
-                className="
-                  mt-6
-                  grid
-                  grid-cols-1
-                  gap-5
-                  sm:grid-cols-2
-                "
-              >
-                {/* FULL NAME */}
-
-                <div>
-                  <label
-                    className="
-                      mb-2
-                      block
-                      text-sm
-                      font-semibold
-                      text-[#192b43]
-                    "
-                  >
-                    Full Name
-                    <span className="text-red-500">
-                      {" "}*
-                    </span>
-                  </label>
-
-                  <div className="relative">
-                    <User
-                      size={17}
-                      className="
-                        absolute
-                        left-3
-                        top-1/2
-                        -translate-y-1/2
-                        text-gray-400
-                      "
-                    />
-
-                    <input
-                      type="text"
-                      name="fullName"
-                      value={formData.fullName}
-                      onChange={handleChange}
-                      placeholder="Enter your full name"
-                      className={`
-                        w-full
-                        rounded-xl
-                        border
-                        bg-white
-                        py-3
-                        pl-10
-                        pr-4
-                        text-sm
-                        outline-none
-                        transition
-                        ${
-                          errors.fullName
-                            ? "border-red-400"
-                            : "border-gray-200 focus:border-[#192b43]"
-                        }
-                      `}
-                    />
-                  </div>
-
-                  {errors.fullName && (
-                    <p className="mt-1.5 text-xs text-red-500">
-                      {errors.fullName}
-                    </p>
-                  )}
-                </div>
-
-                {/* PHONE */}
-
-                <div>
-                  <label
-                    className="
-                      mb-2
-                      block
-                      text-sm
-                      font-semibold
-                      text-[#192b43]
-                    "
-                  >
-                    Mobile Number
-                    <span className="text-red-500">
-                      {" "}*
-                    </span>
-                  </label>
-
-                  <div className="relative">
-                    <Phone
-                      size={17}
-                      className="
-                        absolute
-                        left-3
-                        top-1/2
-                        -translate-y-1/2
-                        text-gray-400
-                      "
-                    />
-
-                    <input
-                      type="tel"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      maxLength={10}
-                      placeholder="10-digit mobile number"
-                      className={`
-                        w-full
-                        rounded-xl
-                        border
-                        bg-white
-                        py-3
-                        pl-10
-                        pr-4
-                        text-sm
-                        outline-none
-                        transition
-                        ${
-                          errors.phone
-                            ? "border-red-400"
-                            : "border-gray-200 focus:border-[#192b43]"
-                        }
-                      `}
-                    />
-                  </div>
-
-                  {errors.phone && (
-                    <p className="mt-1.5 text-xs text-red-500">
-                      {errors.phone}
-                    </p>
-                  )}
-                </div>
-
-                {/* EMAIL */}
-
-                <div className="sm:col-span-2">
-                  <label
-                    className="
-                      mb-2
-                      block
-                      text-sm
-                      font-semibold
-                      text-[#192b43]
-                    "
-                  >
-                    Email Address
-                    <span className="text-red-500">
-                      {" "}*
-                    </span>
-                  </label>
-
-                  <div className="relative">
-                    <Mail
-                      size={17}
-                      className="
-                        absolute
-                        left-3
-                        top-1/2
-                        -translate-y-1/2
-                        text-gray-400
-                      "
-                    />
-
-                    <input
-                      type="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      placeholder="Enter your email address"
-                      className={`
-                        w-full
-                        rounded-xl
-                        border
-                        bg-white
-                        py-3
-                        pl-10
-                        pr-4
-                        text-sm
-                        outline-none
-                        transition
-                        ${
-                          errors.email
-                            ? "border-red-400"
-                            : "border-gray-200 focus:border-[#192b43]"
-                        }
-                      `}
-                    />
-                  </div>
-
-                  {errors.email && (
-                    <p className="mt-1.5 text-xs text-red-500">
-                      {errors.email}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </section>
-
-            {/* DELIVERY ADDRESS */}
-
-            <section
-              className="
-                rounded-2xl
-                border
-                border-gray-200
-                bg-white
-                p-5
-                shadow-sm
-                sm:p-6
-              "
-            >
-              <div
-                className="
-                  flex
-                  items-center
-                  gap-3
-                  border-b
-                  border-gray-100
-                  pb-5
-                "
-              >
-                <div
-                  className="
-                    flex
-                    h-10
-                    w-10
-                    items-center
-                    justify-center
-                    rounded-xl
-                    bg-[#d6b94f]/15
-                  "
-                >
-                  <MapPin
-                    size={19}
-                    className="text-[#b59632]"
-                  />
-                </div>
-
-                <div>
-                  <h2 className="font-bold text-[#192b43]">
-                    Delivery Address
-                  </h2>
-
-                  <p className="mt-0.5 text-xs text-gray-500">
-                    Where should we deliver your order?
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-6 space-y-5">
-                {/* ADDRESS */}
-
-                <div>
-                  <label
-                    className="
-                      mb-2
-                      block
-                      text-sm
-                      font-semibold
-                      text-[#192b43]
-                    "
-                  >
-                    Complete Address
-                    <span className="text-red-500">
-                      {" "}*
-                    </span>
-                  </label>
-
-                  <textarea
-                    name="address"
-                    value={formData.address}
-                    onChange={handleChange}
-                    rows={3}
-                    placeholder="House/Flat No., Street, Area"
-                    className={`
-                      w-full
-                      resize-none
-                      rounded-xl
-                      border
-                      bg-white
-                      px-4
-                      py-3
-                      text-sm
-                      outline-none
-                      transition
-                      ${
-                        errors.address
-                          ? "border-red-400"
-                          : "border-gray-200 focus:border-[#192b43]"
-                      }
-                    `}
-                  />
-
-                  {errors.address && (
-                    <p className="mt-1.5 text-xs text-red-500">
-                      {errors.address}
-                    </p>
-                  )}
-                </div>
-
-                {/* LANDMARK */}
-
-                <div>
-                  <label
-                    className="
-                      mb-2
-                      block
-                      text-sm
-                      font-semibold
-                      text-[#192b43]
-                    "
-                  >
-                    Landmark
-
-                    <span
-                      className="
-                        ml-1
-                        text-xs
-                        font-normal
-                        text-gray-400
-                      "
-                    >
-                      (Optional)
-                    </span>
-                  </label>
-
-                  <input
-                    type="text"
-                    name="landmark"
-                    value={formData.landmark}
-                    onChange={handleChange}
-                    placeholder="Nearby landmark"
-                    className="
-                      w-full
-                      rounded-xl
-                      border
-                      border-gray-200
-                      bg-white
-                      px-4
-                      py-3
-                      text-sm
-                      outline-none
-                      transition
-                      focus:border-[#192b43]
-                    "
-                  />
-                </div>
-
-                {/* CITY / STATE */}
-
-                <div
-                  className="
-                    grid
-                    grid-cols-1
-                    gap-5
-                    sm:grid-cols-2
-                  "
-                >
-                  {/* CITY */}
-
-                  <div>
-                    <label
-                      className="
-                        mb-2
-                        block
-                        text-sm
-                        font-semibold
-                        text-[#192b43]
-                      "
-                    >
-                      City
-                      <span className="text-red-500">
-                        {" "}*
-                      </span>
-                    </label>
-
-                    <input
-                      type="text"
-                      name="city"
-                      value={formData.city}
-                      onChange={handleChange}
-                      placeholder="Enter city"
-                      className={`
-                        w-full
-                        rounded-xl
-                        border
-                        bg-white
-                        px-4
-                        py-3
-                        text-sm
-                        outline-none
-                        transition
-                        ${
-                          errors.city
-                            ? "border-red-400"
-                            : "border-gray-200 focus:border-[#192b43]"
-                        }
-                      `}
-                    />
-
-                    {errors.city && (
-                      <p className="mt-1.5 text-xs text-red-500">
-                        {errors.city}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* STATE */}
-
-                  <div>
-                    <label
-                      className="
-                        mb-2
-                        block
-                        text-sm
-                        font-semibold
-                        text-[#192b43]
-                      "
-                    >
-                      State
-                      <span className="text-red-500">
-                        {" "}*
-                      </span>
-                    </label>
-
-                    <select
-                      name="state"
-                      value={formData.state}
-                      onChange={handleChange}
-                      className={`
-                        w-full
-                        rounded-xl
-                        border
-                        bg-white
-                        px-4
-                        py-3
-                        text-sm
-                        outline-none
-                        transition
-                        ${
-                          errors.state
-                            ? "border-red-400"
-                            : "border-gray-200 focus:border-[#192b43]"
-                        }
-                      `}
-                    >
-                      <option value="">
-                        Select State
-                      </option>
-
-                      <option value="Andhra Pradesh">
-                        Andhra Pradesh
-                      </option>
-
-                      <option value="Telangana">
-                        Telangana
-                      </option>
-
-                      <option value="Maharashtra">
-                        Maharashtra
-                      </option>
-
-                      <option value="Karnataka">
-                        Karnataka
-                      </option>
-
-                      <option value="Tamil Nadu">
-                        Tamil Nadu
-                      </option>
-
-                      <option value="Kerala">
-                        Kerala
-                      </option>
-
-                      <option value="Delhi">
-                        Delhi
-                      </option>
-
-                      <option value="Gujarat">
-                        Gujarat
-                      </option>
-
-                      <option value="Rajasthan">
-                        Rajasthan
-                      </option>
-
-                      <option value="West Bengal">
-                        West Bengal
-                      </option>
-
-                      <option value="Other">
-                        Other
-                      </option>
-                    </select>
-
-                    {errors.state && (
-                      <p className="mt-1.5 text-xs text-red-500">
-                        {errors.state}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {/* PINCODE */}
-
-                <div>
-                  <label
-                    className="
-                      mb-2
-                      block
-                      text-sm
-                      font-semibold
-                      text-[#192b43]
-                    "
-                  >
-                    Pincode
-                    <span className="text-red-500">
-                      {" "}*
-                    </span>
-                  </label>
-
-                  <input
-                    type="text"
-                    name="pincode"
-                    value={formData.pincode}
-                    onChange={handleChange}
-                    maxLength={6}
-                    placeholder="6-digit pincode"
-                    className={`
-                      w-full
-                      rounded-xl
-                      border
-                      bg-white
-                      px-4
-                      py-3
-                      text-sm
-                      outline-none
-                      transition
-                      sm:max-w-[250px]
-                      ${
-                        errors.pincode
-                          ? "border-red-400"
-                          : "border-gray-200 focus:border-[#192b43]"
-                      }
-                    `}
-                  />
-
-                  {errors.pincode && (
-                    <p className="mt-1.5 text-xs text-red-500">
-                      {errors.pincode}
-                    </p>
-                  )}
-                </div>
-
-                {/* ADDRESS TYPE */}
-
-                <div>
-                  <label
-                    className="
-                      mb-3
-                      block
-                      text-sm
-                      font-semibold
-                      text-[#192b43]
-                    "
-                  >
-                    Address Type
-                  </label>
-
-                  <div className="flex flex-wrap gap-3">
-                    {["Home", "Work", "Other"].map(
-                      (type) => (
-                        <button
-                          key={type}
-                          type="button"
-                          onClick={() =>
-                            setFormData((prev) => ({
-                              ...prev,
-                              addressType: type,
-                            }))
-                          }
-                          className={`
-                            rounded-xl
-                            border
-                            px-5
-                            py-2.5
-                            text-sm
-                            font-medium
-                            transition
-                            ${
-                              formData.addressType === type
-                                ? "border-[#192b43] bg-[#192b43] text-white"
-                                : "border-gray-200 text-gray-600 hover:border-[#192b43]"
-                            }
-                          `}
-                        >
-                          {type}
-                        </button>
-                      )
-                    )}
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* PAYMENT METHOD */}
-
-            <section
-              className="
-                rounded-2xl
-                border
-                border-gray-200
-                bg-white
-                p-5
-                shadow-sm
-                sm:p-6
-              "
-            >
-              <div
-                className="
-                  flex
-                  items-center
-                  gap-3
-                  border-b
-                  border-gray-100
-                  pb-5
-                "
-              >
-                <div
-                  className="
-                    flex
-                    h-10
-                    w-10
-                    items-center
-                    justify-center
-                    rounded-xl
-                    bg-[#d6b94f]/15
-                  "
-                >
-                  <CreditCard
-                    size={19}
-                    className="text-[#b59632]"
-                  />
-                </div>
-
-                <div>
-                  <h2 className="font-bold text-[#192b43]">
-                    Payment Method
-                  </h2>
-
-                  <p className="mt-0.5 text-xs text-gray-500">
-                    Select your preferred payment method
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-6 space-y-3">
-                {/* COD */}
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPaymentMethod("cod")
-                  }
-                  className={`
-                    flex
-                    w-full
-                    items-center
-                    gap-4
-                    rounded-xl
-                    border
-                    p-4
-                    text-left
-                    transition
-                    ${
-                      paymentMethod === "cod"
-                        ? "border-[#192b43] bg-[#192b43]/5"
-                        : "border-gray-200 hover:border-gray-300"
-                    }
-                  `}
-                >
-                  <div
-                    className="
-                      flex
-                      h-11
-                      w-11
-                      shrink-0
-                      items-center
-                      justify-center
-                      rounded-xl
-                      bg-green-50
-                    "
-                  >
-                    <Banknote
-                      size={21}
-                      className="text-green-600"
-                    />
-                  </div>
-
-                  <div className="flex-1">
-                    <p className="text-sm font-semibold text-[#192b43]">
-                      Cash on Delivery
-                    </p>
-
-                    <p className="mt-1 text-xs text-gray-500">
-                      Pay when your order is delivered
-                    </p>
-                  </div>
-
-                  <div
-                    className={`
-                      flex
-                      h-5
-                      w-5
-                      items-center
-                      justify-center
-                      rounded-full
-                      border-2
-                      ${
-                        paymentMethod === "cod"
-                          ? "border-[#192b43]"
-                          : "border-gray-300"
-                      }
-                    `}
-                  >
-                    {paymentMethod === "cod" && (
-                      <div
-                        className="
-                          h-2.5
-                          w-2.5
-                          rounded-full
-                          bg-[#192b43]
-                        "
-                      />
-                    )}
-                  </div>
-                </button>
-
-                {/* UPI */}
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPaymentMethod("upi")
-                  }
-                  className={`
-                    flex
-                    w-full
-                    items-center
-                    gap-4
-                    rounded-xl
-                    border
-                    p-4
-                    text-left
-                    transition
-                    ${
-                      paymentMethod === "upi"
-                        ? "border-[#192b43] bg-[#192b43]/5"
-                        : "border-gray-200 hover:border-gray-300"
-                    }
-                  `}
-                >
-                  <div
-                    className="
-                      flex
-                      h-11
-                      w-11
-                      shrink-0
-                      items-center
-                      justify-center
-                      rounded-xl
-                      bg-blue-50
-                    "
-                  >
-                    <Smartphone
-                      size={21}
-                      className="text-blue-600"
-                    />
-                  </div>
-
-                  <div className="flex-1">
-                    <p className="text-sm font-semibold text-[#192b43]">
-                      UPI
-                    </p>
-
-                    <p className="mt-1 text-xs text-gray-500">
-                      Pay using Google Pay, PhonePe, Paytm
-                    </p>
-                  </div>
-
-                  <div
-                    className={`
-                      flex
-                      h-5
-                      w-5
-                      items-center
-                      justify-center
-                      rounded-full
-                      border-2
-                      ${
-                        paymentMethod === "upi"
-                          ? "border-[#192b43]"
-                          : "border-gray-300"
-                      }
-                    `}
-                  >
-                    {paymentMethod === "upi" && (
-                      <div
-                        className="
-                          h-2.5
-                          w-2.5
-                          rounded-full
-                          bg-[#192b43]
-                        "
-                      />
-                    )}
-                  </div>
-                </button>
-
-                {/* CARD */}
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPaymentMethod("card")
-                  }
-                  className={`
-                    flex
-                    w-full
-                    items-center
-                    gap-4
-                    rounded-xl
-                    border
-                    p-4
-                    text-left
-                    transition
-                    ${
-                      paymentMethod === "card"
-                        ? "border-[#192b43] bg-[#192b43]/5"
-                        : "border-gray-200 hover:border-gray-300"
-                    }
-                  `}
-                >
-                  <div
-                    className="
-                      flex
-                      h-11
-                      w-11
-                      shrink-0
-                      items-center
-                      justify-center
-                      rounded-xl
-                      bg-purple-50
-                    "
-                  >
-                    <CreditCard
-                      size={21}
-                      className="text-purple-600"
-                    />
-                  </div>
-
-                  <div className="flex-1">
-                    <p className="text-sm font-semibold text-[#192b43]">
-                      Credit / Debit Card
-                    </p>
-
-                    <p className="mt-1 text-xs text-gray-500">
-                      Secure online card payment
-                    </p>
-                  </div>
-
-                  <div
-                    className={`
-                      flex
-                      h-5
-                      w-5
-                      items-center
-                      justify-center
-                      rounded-full
-                      border-2
-                      ${
-                        paymentMethod === "card"
-                          ? "border-[#192b43]"
-                          : "border-gray-300"
-                      }
-                    `}
-                  >
-                    {paymentMethod === "card" && (
-                      <div
-                        className="
-                          h-2.5
-                          w-2.5
-                          rounded-full
-                          bg-[#192b43]
-                        "
-                      />
-                    )}
-                  </div>
-                </button>
-              </div>
-            </section>
-          </div>
-
-          {/* RIGHT SIDE ORDER SUMMARY */}
-
-          <aside>
-            <div
-              className="
-                sticky
-                top-6
-                rounded-2xl
-                border
-                border-gray-200
-                bg-white
-                p-5
-                shadow-sm
-                sm:p-6
-              "
-            >
-              {/* SUMMARY HEADING */}
-
-              <div className="flex items-center gap-3">
-                <div
-                  className="
-                    flex
-                    h-10
-                    w-10
-                    items-center
-                    justify-center
-                    rounded-xl
-                    bg-[#d6b94f]/15
-                  "
-                >
-                  <ShoppingBag
-                    size={19}
-                    className="text-[#b59632]"
-                  />
-                </div>
-
-                <div>
-                  <h2 className="font-bold text-[#192b43]">
-                    Order Summary
-                  </h2>
-
-                  <p className="text-xs text-gray-500">
-                    {cartItems.length}{" "}
-                    {cartItems.length === 1
-                      ? "product"
-                      : "products"}
-                  </p>
-                </div>
-              </div>
-
-              {/* PRODUCTS */}
-
-              <div
-                className="
-                  mt-6
-                  space-y-4
-                  border-b
-                  border-gray-100
-                  pb-6
-                "
-              >
-                {cartItems.map((item) => {
-                  const price = getPrice(item);
-                  const quantity = item.quantity || 1;
-
-                  return (
-                    <div
-                      key={item.id}
-                      className="flex gap-3"
-                    >
-                      {/* IMAGE */}
-
-                      <div
-                        className="
-                          relative
-                          h-16
-                          w-14
-                          shrink-0
-                          overflow-hidden
-                          rounded-lg
-                          bg-gray-100
-                        "
+            ) : (
+              <>
+                {/* Saved addresses */}
+                {addresses.length > 0 && (
+                  <div className="space-y-3 mb-4">
+                    {addresses.map((addr) => (
+                      <label
+                        key={addr._id}
+                        className={`flex gap-3 p-4 rounded-xl border-2 cursor-pointer transition ${
+                          selectedAddressId === addr._id
+                            ? "border-[#D4AF37] bg-yellow-50"
+                            : "border-gray-200 hover:border-gray-300"
+                        }`}
                       >
-                        <img
-                          src={
-                            item.image ||
-                            item.images?.[0] ||
-                            "/images/product-placeholder.png"
-                          }
-                          alt={item.name}
-                          className="
-                            h-full
-                            w-full
-                            object-cover
-                          "
-                          onError={(e) => {
-                            e.currentTarget.src =
-                              "/images/product-placeholder.png";
-                          }}
+                        <input
+                          type="radio"
+                          name="address"
+                          value={addr._id}
+                          checked={selectedAddressId === addr._id}
+                          onChange={() => setSelectedAddressId(addr._id)}
+                          className="mt-1 accent-yellow-500"
                         />
+                        <div className="flex-1 text-sm">
+                          <div className="flex items-center gap-2 font-semibold text-gray-800">
+                            {addr.fullName || addr.name}
+                            <span className="text-[10px] px-2 py-0.5 bg-gray-100 text-gray-500 rounded-full">
+                              {addr.type || "Home"}
+                            </span>
+                            {addr.isDefault && (
+                              <span className="text-[10px] px-2 py-0.5 bg-green-100 text-green-700 rounded-full">
+                                Default
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-gray-500 mt-0.5">
+                            {addr.addressLine1 || addr.address}
+                            {addr.addressLine2 ? `, ${addr.addressLine2}` : ""}
+                          </p>
+                          <p className="text-gray-500">
+                            {addr.city}, {addr.state} -{" "}
+                            {addr.pincode || addr.zip}
+                          </p>
+                          <p className="text-gray-500">📞 {addr.phone}</p>
+                        </div>
+                      </label>
+                    ))}
+                  </div>
+                )}
 
-                        {/* QUANTITY BADGE */}
-
-                        <span
-                          className="
-                            absolute
-                            -right-0.5
-                            -top-0.5
-                            flex
-                            h-5
-                            min-w-5
-                            items-center
-                            justify-center
-                            rounded-full
-                            bg-[#192b43]
-                            px-1
-                            text-[10px]
-                            font-bold
-                            text-white
-                          "
-                        >
-                          {quantity}
-                        </span>
-                      </div>
-
-                      {/* DETAILS */}
-
-                      <div className="min-w-0 flex-1">
-                        <p
-                          className="
-                            line-clamp-2
-                            text-xs
-                            font-semibold
-                            text-[#192b43]
-                          "
-                        >
-                          {item.name}
-                        </p>
-
-                        <p className="mt-1 text-xs text-gray-500">
-                          {formatPrice(price)}
-                        </p>
-                      </div>
-
-                      {/* TOTAL */}
-
-                      <span
-                        className="
-                          shrink-0
-                          text-sm
-                          font-bold
-                          text-[#192b43]
-                        "
-                      >
-                        {formatPrice(price * quantity)}
-                      </span>
+                {/* Add new address */}
+                {!showNewAddrForm ? (
+                  <button
+                    onClick={() => setShowNewAddrForm(true)}
+                    className="flex items-center gap-2 text-sm text-[#0B2341] font-medium border border-dashed border-gray-300 rounded-xl px-4 py-3 hover:border-[#D4AF37] transition w-full"
+                  >
+                    <Plus size={16} />
+                    Add New Address
+                  </button>
+                ) : (
+                  <div className="border border-gray-200 rounded-xl p-4 mt-3">
+                    <div className="flex items-center justify-between mb-3">
+                      <h3 className="font-semibold text-gray-700 text-sm">
+                        New Address
+                      </h3>
+                      <button onClick={() => setShowNewAddrForm(false)}>
+                        <X size={16} className="text-gray-400" />
+                      </button>
                     </div>
-                  );
-                })}
-              </div>
 
-              {/* PRICE SUMMARY */}
+                    {addrFormErr.general && (
+                      <p className="text-red-500 text-xs mb-3">
+                        {addrFormErr.general}
+                      </p>
+                    )}
 
-              <div
-                className="
-                  space-y-4
-                  border-b
-                  border-gray-100
-                  py-6
-                "
-              >
-                {/* SUBTOTAL */}
+                    <div className="grid grid-cols-2 gap-3">
+                      {[
+                        {
+                          key: "fullName",
+                          label: "Full Name",
+                          col: "col-span-2 sm:col-span-1",
+                        },
+                        {
+                          key: "phone",
+                          label: "Phone",
+                          col: "col-span-2 sm:col-span-1",
+                        },
+                        {
+                          key: "addressLine1",
+                          label: "Address Line 1",
+                          col: "col-span-2",
+                        },
+                        {
+                          key: "addressLine2",
+                          label: "Address Line 2 (Optional)",
+                          col: "col-span-2",
+                        },
+                        { key: "city", label: "City", col: "col-span-1" },
+                        { key: "state", label: "State", col: "col-span-1" },
+                        { key: "pincode", label: "Pincode", col: "col-span-1" },
+                        { key: "country", label: "Country", col: "col-span-1" },
+                      ].map(({ key, label, col }) => (
+                        <div key={key} className={col}>
+                          <label className="block text-xs text-gray-500 mb-1">
+                            {label}
+                          </label>
+                          <input
+                            value={newAddr[key]}
+                            onChange={(e) =>
+                              setNewAddr((p) => ({
+                                ...p,
+                                [key]: e.target.value,
+                              }))
+                            }
+                            className={`w-full border ${
+                              addrFormErr[key]
+                                ? "border-red-400"
+                                : "border-gray-200"
+                            } rounded-lg px-3 py-2 text-sm outline-none focus:border-[#D4AF37]`}
+                          />
+                          {addrFormErr[key] && (
+                            <p className="text-red-400 text-xs mt-0.5">
+                              {addrFormErr[key]}
+                            </p>
+                          )}
+                        </div>
+                      ))}
 
-                <div
-                  className="
-                    flex
-                    items-center
-                    justify-between
-                    text-sm
-                  "
+                      <div className="col-span-2">
+                        <label className="block text-xs text-gray-500 mb-1">
+                          Type
+                        </label>
+                        <div className="flex gap-2">
+                          {["Home", "Work", "Other"].map((t) => (
+                            <button
+                              key={t}
+                              type="button"
+                              onClick={() =>
+                                setNewAddr((p) => ({ ...p, type: t }))
+                              }
+                              className={`px-4 py-1.5 rounded-full text-xs border ${
+                                newAddr.type === t
+                                  ? "border-[#D4AF37] bg-yellow-50 text-[#0B2341] font-medium"
+                                  : "border-gray-200 text-gray-500"
+                              }`}
+                            >
+                              {t}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={handleSaveAddress}
+                      disabled={savingAddr}
+                      className="mt-4 w-full bg-[#0B2341] text-white py-2.5 rounded-full text-sm font-semibold flex items-center justify-center gap-2 hover:bg-[#1a3a60] transition disabled:opacity-60"
+                    >
+                      {savingAddr ? (
+                        <Loader2 className="animate-spin" size={16} />
+                      ) : (
+                        "Save Address"
+                      )}
+                    </button>
+                  </div>
+                )}
+
+                {/* Guest address form (not logged in) */}
+                {!user && (
+                  <div className="mt-4 border border-gray-200 rounded-xl p-4">
+                    <p className="text-xs text-gray-400 mb-3">
+                      Enter delivery details:
+                    </p>
+                    <div className="grid grid-cols-2 gap-3">
+                      {[
+                        {
+                          key: "fullName",
+                          label: "Full Name",
+                          col: "col-span-2 sm:col-span-1",
+                        },
+                        {
+                          key: "phone",
+                          label: "Phone",
+                          col: "col-span-2 sm:col-span-1",
+                        },
+                        {
+                          key: "addressLine1",
+                          label: "Address",
+                          col: "col-span-2",
+                        },
+                        { key: "city", label: "City", col: "col-span-1" },
+                        { key: "state", label: "State", col: "col-span-1" },
+                        {
+                          key: "pincode",
+                          label: "Pincode",
+                          col: "col-span-2 sm:col-span-1",
+                        },
+                      ].map(({ key, label, col }) => (
+                        <div key={key} className={col}>
+                          <label className="block text-xs text-gray-500 mb-1">
+                            {label}
+                          </label>
+                          <input
+                            value={newAddr[key]}
+                            onChange={(e) =>
+                              setNewAddr((p) => ({
+                                ...p,
+                                [key]: e.target.value,
+                              }))
+                            }
+                            className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#D4AF37]"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+
+          {/* ── STEP 2: PAYMENT ── */}
+          <section className="bg-white rounded-2xl shadow-sm p-5">
+            <h2 className="font-bold text-gray-800 flex items-center gap-2 mb-4">
+              <CreditCard size={18} className="text-[#D4AF37]" />
+              Payment Method
+            </h2>
+
+            <div className="space-y-3">
+              {[
+                {
+                  id: "cod",
+                  icon: <Banknote size={20} className="text-green-600" />,
+                  label: "Cash on Delivery",
+                  desc: "Pay when your order arrives",
+                },
+                {
+                  id: "upi",
+                  icon: <Smartphone size={20} className="text-purple-600" />,
+                  label: "UPI / GPay / PhonePe",
+                  desc: "Instant payment via UPI",
+                },
+                {
+                  id: "card",
+                  icon: <CreditCard size={20} className="text-blue-600" />,
+                  label: "Credit / Debit Card",
+                  desc: "All major cards accepted",
+                },
+                {
+                  id: "netbanking",
+                  icon: <ShieldCheck size={20} className="text-orange-600" />,
+                  label: "Net Banking",
+                  desc: "All major banks supported",
+                },
+              ].map((pm) => (
+                <label
+                  key={pm.id}
+                  className={`flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition ${
+                    paymentMethod === pm.id
+                      ? "border-[#D4AF37] bg-yellow-50"
+                      : "border-gray-200 hover:border-gray-300"
+                  }`}
                 >
-                  <span className="text-gray-500">
-                    Subtotal
+                  <input
+                    type="radio"
+                    name="payment"
+                    value={pm.id}
+                    checked={paymentMethod === pm.id}
+                    onChange={() => setPaymentMethod(pm.id)}
+                    className="accent-yellow-500"
+                  />
+                  <span className="w-9 h-9 rounded-xl bg-gray-50 flex items-center justify-center">
+                    {pm.icon}
                   </span>
+                  <div>
+                    <p className="font-semibold text-gray-800 text-sm">
+                      {pm.label}
+                    </p>
+                    <p className="text-xs text-gray-500">{pm.desc}</p>
+                  </div>
+                </label>
+              ))}
+            </div>
+          </section>
 
-                  <span className="font-medium text-gray-800">
-                    {formatPrice(subtotal)}
-                  </span>
-                </div>
+          {/* ── COUPON ── */}
+          <section className="bg-white rounded-2xl shadow-sm p-5">
+            <h2 className="font-bold text-gray-800 flex items-center gap-2 mb-4">
+              <Tag size={18} className="text-[#D4AF37]" />
+              Coupon Code
+            </h2>
 
-                {/* DELIVERY */}
-
-                <div
-                  className="
-                    flex
-                    items-center
-                    justify-between
-                    text-sm
-                  "
-                >
-                  <span className="text-gray-500">
-                    Delivery
-                  </span>
-
-                  <span className="font-medium text-green-600">
-                    {deliveryCharge === 0
-                      ? "FREE"
-                      : formatPrice(deliveryCharge)}
-                  </span>
-                </div>
-              </div>
-
-              {/* TOTAL */}
-
-              <div
-                className="
-                  flex
-                  items-center
-                  justify-between
-                  py-5
-                "
-              >
-                <span
-                  className="
-                    text-base
-                    font-bold
-                    text-[#192b43]
-                  "
-                >
-                  Total
-                </span>
-
-                <span
-                  className="
-                    text-2xl
-                    font-bold
-                    text-[#192b43]
-                  "
-                >
-                  {formatPrice(total)}
-                </span>
-              </div>
-
-              {/* PLACE ORDER */}
-
-              <button
-                type="button"
-                onClick={handlePlaceOrder}
-                className="
-                  flex
-                  w-full
-                  items-center
-                  justify-center
-                  gap-2
-                  rounded-xl
-                  bg-[#192b43]
-                  px-5
-                  py-4
-                  font-semibold
-                  text-white
-                  transition-all
-                  duration-300
-                  hover:-translate-y-0.5
-                  hover:bg-[#243b59]
-                  hover:shadow-lg
-                "
-              >
-                <CheckCircle2 size={18} />
-                Place Order
-              </button>
-
-              {/* SECURITY */}
-
-              <div
-                className="
-                  mt-5
-                  flex
-                  items-start
-                  gap-3
-                  rounded-xl
-                  bg-[#f8f6f0]
-                  p-4
-                "
-              >
-                <ShieldCheck
-                  size={18}
-                  className="
-                    mt-0.5
-                    shrink-0
-                    text-[#b59632]
-                  "
-                />
-
+            {coupon ? (
+              <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-xl px-4 py-3">
                 <div>
-                  <p
-                    className="
-                      text-xs
-                      font-semibold
-                      text-[#192b43]
-                    "
-                  >
-                    Safe & Secure Checkout
+                  <p className="font-semibold text-green-700 text-sm">
+                    🎉 "{couponCode}" applied!
                   </p>
-
-                  <p
-                    className="
-                      mt-1
-                      text-[11px]
-                      leading-5
-                      text-gray-500
-                    "
-                  >
-                    Your personal information is
-                    protected and securely handled.
+                  <p className="text-xs text-green-600 mt-0.5">
+                    You save {fmt(discountAmount)}
                   </p>
                 </div>
+                <button
+                  onClick={() => {
+                    setCoupon(null);
+                    setCouponCode("");
+                  }}
+                  className="text-red-500 hover:text-red-600"
+                >
+                  <X size={16} />
+                </button>
               </div>
-
-              {/* DELIVERY INFO */}
-
-              <div
-                className="
-                  mt-4
-                  flex
-                  items-start
-                  gap-3
-                "
-              >
-                <Truck
-                  size={18}
-                  className="
-                    mt-0.5
-                    shrink-0
-                    text-[#b59632]
-                  "
+            ) : (
+              <div className="flex gap-2">
+                <input
+                  value={couponCode}
+                  onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                  placeholder="Enter coupon code"
+                  className="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#D4AF37] uppercase"
                 />
+                <button
+                  onClick={handleApplyCoupon}
+                  disabled={couponLoading || !couponCode.trim()}
+                  className="px-5 bg-[#0B2341] text-white rounded-xl text-sm font-semibold flex items-center gap-2 hover:bg-[#1a3a60] transition disabled:opacity-50"
+                >
+                  {couponLoading ? (
+                    <Loader2 className="animate-spin" size={14} />
+                  ) : (
+                    "Apply"
+                  )}
+                </button>
+              </div>
+            )}
 
-                <div>
-                  <p
-                    className="
-                      text-xs
-                      font-semibold
-                      text-[#192b43]
-                    "
-                  >
-                    Estimated Delivery
-                  </p>
+            {couponError && (
+              <p className="text-red-500 text-xs mt-2">{couponError}</p>
+            )}
+          </section>
 
-                  <p
-                    className="
-                      mt-1
-                      text-[11px]
-                      leading-5
-                      text-gray-500
-                    "
-                  >
-                    Delivery within 3–7 business days.
-                  </p>
+          {/* ── ORDER ITEMS ── */}
+          <section className="bg-white rounded-2xl shadow-sm p-5">
+            <h2 className="font-bold text-gray-800 flex items-center gap-2 mb-4">
+              <Package size={18} className="text-[#D4AF37]" />
+              Order Items ({cartItems.length})
+            </h2>
+            <div className="space-y-3">
+              {cartItems.map((item, idx) => {
+                const imgSrc =
+                  item.image ||
+                  (Array.isArray(item.images) ? item.images[0] : "") ||
+                  "";
+                const price = getItemPrice(item);
+                return (
+                  <div key={idx} className="flex gap-3 items-center">
+                    <div className="w-14 h-14 rounded-xl bg-gray-100 overflow-hidden flex-shrink-0">
+                      {imgSrc ? (
+                        <img
+                          src={imgSrc}
+                          alt={item.name || item.productName}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <ShoppingBag size={20} className="text-gray-300" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-gray-800 truncate">
+                        {item.name || item.productName || "Product"}
+                      </p>
+                      {(item.size || item.selectedSize) && (
+                        <p className="text-xs text-gray-400">
+                          Size: {item.size || item.selectedSize}
+                        </p>
+                      )}
+                      <p className="text-xs text-gray-400">
+                        Qty: {item.quantity || 1}
+                      </p>
+                    </div>
+                    <p className="text-sm font-bold text-gray-800 flex-shrink-0">
+                      {fmt(price * (item.quantity || 1))}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+
+        {/* ── RIGHT: ORDER SUMMARY ── */}
+        <div className="space-y-4">
+          <div className="bg-white rounded-2xl shadow-sm p-5 sticky top-24">
+            <h2 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <ShoppingBag size={18} className="text-[#D4AF37]" />
+              Order Summary
+            </h2>
+
+            <div className="space-y-3 text-sm text-gray-600">
+              <div className="flex justify-between">
+                <span>
+                  Subtotal ({cartItems.length} item
+                  {cartItems.length !== 1 ? "s" : ""})
+                </span>
+                <span>{fmt(subtotal)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="flex items-center gap-1">
+                  <Truck size={14} /> Delivery
+                </span>
+                <span
+                  className={delivery === 0 ? "text-green-600 font-medium" : ""}
+                >
+                  {delivery === 0 ? "FREE" : fmt(delivery)}
+                </span>
+              </div>
+              {discountAmount > 0 && (
+                <div className="flex justify-between text-green-600">
+                  <span>Coupon Discount</span>
+                  <span>-{fmt(discountAmount)}</span>
                 </div>
+              )}
+              <div className="border-t border-gray-100 pt-3 flex justify-between font-bold text-gray-800 text-base">
+                <span>Total</span>
+                <span>{fmt(total)}</span>
               </div>
             </div>
-          </aside>
+
+            {delivery > 0 && (
+              <p className="text-xs text-gray-400 mt-3 text-center">
+                Add {fmt(999 - subtotal)} more for FREE delivery
+              </p>
+            )}
+
+            {pageError && (
+              <div className="mt-3 bg-red-50 border border-red-200 text-red-600 text-xs px-3 py-2 rounded-xl">
+                {pageError}
+              </div>
+            )}
+
+            {/* Trust badges */}
+            <div className="mt-4 flex items-center gap-3 text-xs text-gray-400 justify-center">
+              <ShieldCheck size={14} className="text-green-500" />
+              <span>100% Secure Checkout</span>
+            </div>
+
+            <button
+              onClick={handlePlaceOrder}
+              disabled={
+                placing ||
+                (!selectedAddressId && addresses.length > 0) ||
+                cartItems.length === 0
+              }
+              className="mt-5 w-full bg-[#D4AF37] hover:bg-yellow-500 text-black py-3.5 rounded-full font-bold text-sm flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {placing ? (
+                <>
+                  <Loader2 className="animate-spin" size={18} />
+                  Placing Order...
+                </>
+              ) : (
+                <>
+                  <ShoppingBag size={18} />
+                  Place Order • {fmt(total)}
+                </>
+              )}
+            </button>
+
+            <p className="text-center text-xs text-gray-400 mt-3">
+              By placing this order you agree to our{" "}
+              <Link to="/terms" className="underline">
+                Terms & Conditions
+              </Link>
+            </p>
+          </div>
         </div>
-      </main>
+      </div>
     </div>
   );
-};
-
-export default Checkout;
+}

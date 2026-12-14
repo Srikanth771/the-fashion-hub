@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Heart,
   ShoppingCart,
@@ -11,6 +11,11 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { getProducts } from "../../services/api";
+import {
+  addProductToCart,
+  fetchWishlistItems,
+  toggleWishlistProduct,
+} from "../../utils/storeSync";
 const CATEGORIES_LIST = [
   "All Categories",
   "Shirts",
@@ -29,6 +34,10 @@ const ProductCatalog = ({
   badgeText = "Trending",
   filterPredicate = () => true,
 }) => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const searchQuery = searchParams.get("search") || "";
+
   const [selectedPriceRange, setSelectedPriceRange] = useState("all");
   const [selectedRating, setSelectedRating] = useState("all");
   const [selectedMinOrder, setSelectedMinOrder] = useState("all");
@@ -38,24 +47,64 @@ const ProductCatalog = ({
   const [toast, setToast] = useState("");
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
+  const [allProducts, setAllProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   const showToast = (msg) => {
     setToast(msg);
     setTimeout(() => setToast(""), 3000);
   };
 
-  const toggleWishlist = (id) => {
-    setWishlist((prev) => {
-      const updated = !prev[id];
+  useEffect(() => {
+    const loadWish = async () => {
+      try {
+        const items = await fetchWishlistItems();
+        const map = {};
+        items.forEach((it) => {
+          map[it._id || it.id] = true;
+        });
+        setWishlist(map);
+      } catch {
+        // Ignore
+      }
+    };
+    loadWish();
+    window.addEventListener("wishlistUpdated", loadWish);
+    window.addEventListener("authUpdated", loadWish);
+    return () => {
+      window.removeEventListener("wishlistUpdated", loadWish);
+      window.removeEventListener("authUpdated", loadWish);
+    };
+  }, []);
 
+  const toggleWishlist = async (product) => {
+    const pid = product._id || product.id;
+    const currently = Boolean(wishlist[pid]);
+    try {
+      await toggleWishlistProduct(product, currently);
+      setWishlist((prev) => ({ ...prev, [pid]: !currently }));
       showToast(
-        updated ? "Saved to your Wishlist!" : "Removed from your Wishlist",
+        !currently ? "Saved to your Wishlist!" : "Removed from your Wishlist"
       );
+    } catch (err) {
+      showToast(err.message || "Could not update wishlist");
+      if (err.code === "AUTH_REQUIRED") {
+        setTimeout(() => navigate("/login"), 800);
+      }
+    }
+  };
 
-      return {
-        ...prev,
-        [id]: updated,
-      };
-    });
+  const handleAddToCart = async (product) => {
+    try {
+      await addProductToCart(product);
+      showToast(`Added "${product.name}" to Cart!`);
+    } catch (err) {
+      showToast(err.message || "Could not add product to cart");
+      if (err.code === "AUTH_REQUIRED") {
+        setTimeout(() => navigate("/login"), 800);
+      }
+    }
   };
 
   // FILTER & SORT LOGIC
@@ -97,15 +146,16 @@ const ProductCatalog = ({
 
     // SORT
     if (sortBy === "priceLow") {
-      result.sort((a, b) => (a.priceNumber || 0) - (b.priceNumber || 0));
+      result = [...result].sort((a, b) => (a.priceNumber || 0) - (b.priceNumber || 0));
     } else if (sortBy === "priceHigh") {
-      result.sort((a, b) => (b.priceNumber || 0) - (a.priceNumber || 0));
+      result = [...result].sort((a, b) => (b.priceNumber || 0) - (a.priceNumber || 0));
     } else if (sortBy === "rating") {
-      result.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+      result = [...result].sort((a, b) => (b.rating || 0) - (a.rating || 0));
     }
 
     return result;
   }, [
+    allProducts,
     filterPredicate,
     selectedPriceRange,
     selectedRating,
@@ -120,9 +170,6 @@ const ProductCatalog = ({
     setSelectedMinOrder("all");
     setSortBy("relevant");
   };
-  const [allProducts, setAllProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -130,13 +177,20 @@ const ProductCatalog = ({
         setLoading(true);
         setError("");
 
-        const data = await getProducts();
+        const res = await getProducts(
+          searchQuery ? { search: searchQuery } : {}
+        );
+        const list = Array.isArray(res) ? res : res?.data || [];
 
-        const formattedProducts = data.map((product) => {
+        const formattedProducts = list.map((product) => {
           const originalPrice = Number(product.price || 0);
           const sellingPrice = Number(
             product.discountPrice ?? product.price ?? 0,
           );
+          const discountPct =
+            originalPrice > sellingPrice && originalPrice > 0
+              ? Math.round(((originalPrice - sellingPrice) / originalPrice) * 100)
+              : 0;
 
           const images = product.images || [];
 
@@ -149,6 +203,11 @@ const ProductCatalog = ({
             !Number.isNaN(createdAt.getTime()) &&
             Date.now() - createdAt.getTime() <= 30 * 24 * 60 * 60 * 1000;
 
+          const categoryName =
+            typeof product.category === "object" && product.category !== null
+              ? product.category.name || ""
+              : String(product.category || "");
+
           return {
             ...product,
 
@@ -157,6 +216,8 @@ const ProductCatalog = ({
             name: product.name,
 
             brand: product.brand || "Fashion Hub",
+
+            categoryName,
 
             image: images[0] || "https://placehold.co/400x500?text=Fashion+Hub",
 
@@ -169,9 +230,13 @@ const ProductCatalog = ({
                 ? `₹${originalPrice.toLocaleString("en-IN")}`
                 : "",
 
+            discount: discountPct > 0 ? `${discountPct}% OFF` : "",
+
+            isFlashDeal: discountPct >= 20,
+
             minOrder: product.minOrder || 1,
 
-            rating: product.rating?.average || product.rating || 0,
+            rating: product.rating?.average || product.rating || 4.7,
 
             isNew: product.isNew === true || Boolean(isRecent),
 
@@ -190,7 +255,7 @@ const ProductCatalog = ({
     };
 
     fetchProducts();
-  }, []);
+  }, [searchQuery]);
 
   if (loading) {
     return (
@@ -644,8 +709,8 @@ const ProductCatalog = ({
 
                       {/* WISHLIST */}
                       <button
-                        onClick={() => toggleWishlist(product.id)}
-                        className={`absolute top-2 right-2 p-1.5 rounded-full shadow-md transition ${
+                        onClick={() => toggleWishlist(product)}
+                        className={`absolute top-2 right-2 p-1.5 rounded-full shadow-md transition cursor-pointer ${
                           wishlist[product.id]
                             ? "bg-red-50 text-red-500"
                             : "bg-white/90 text-gray-600 hover:text-red-500 hover:bg-white"
@@ -701,10 +766,8 @@ const ProductCatalog = ({
 
                       {/* ADD TO CART */}
                       <button
-                        onClick={() =>
-                          showToast(`Added "${product.name}" to Cart!`)
-                        }
-                        className="mt-3.5 w-full h-9 rounded-lg bg-[#061A2D] hover:bg-[#0c2842] text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow"
+                        onClick={() => handleAddToCart(product)}
+                        className="mt-3.5 w-full h-9 rounded-lg bg-[#061A2D] hover:bg-[#0c2842] text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow cursor-pointer"
                       >
                         <ShoppingCart size={14} className="text-[#D4AF37]" />
                         Add to Cart

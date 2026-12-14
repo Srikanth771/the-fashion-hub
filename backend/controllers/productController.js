@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const Product = require("../models/Product");
 const Inventory = require("../models/Inventory");
 const Category = require("../models/Category");
+const Review = require("../models/Review");
 
 const asyncHandler = require("../middleware/asyncHandler");
 const slugify = require("../utils/slugify");
@@ -259,9 +260,14 @@ exports.getProducts = asyncHandler(async (req, res) => {
   }
 
   if (req.query.search) {
-    filter.$text = {
-      $search: req.query.search
-    };
+    const safeSearch = String(req.query.search).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (safeSearch) {
+      filter.$or = [
+        { name: { $regex: safeSearch, $options: "i" } },
+        { description: { $regex: safeSearch, $options: "i" } },
+        { brand: { $regex: safeSearch, $options: "i" } },
+      ];
+    }
   }
 
   const requestedPage = Number(req.query.page) || 1;
@@ -308,13 +314,14 @@ exports.getProducts = asyncHandler(async (req, res) => {
 });
 
 // ============================================
-// GET SINGLE PRODUCT BY SLUG
+// GET SINGLE PRODUCT BY ID OR SLUG
 // ============================================
 exports.getProductBySlug = asyncHandler(
   async (req, res) => {
-    const filter = {
-      slug: req.params.slug
-    };
+    const param = String(req.params.slug || "").trim();
+    const filter = isValidObjectId(param)
+      ? { _id: new mongoose.Types.ObjectId(param) }
+      : { slug: param.toLowerCase() };
 
     if (req.user?.role !== "admin") {
       filter.isActive = true;
@@ -333,12 +340,33 @@ exports.getProductBySlug = asyncHandler(
     const [formattedProduct] =
       await attachInventory([productWithCategory]);
 
+    const reviews = await Review.find({
+      product: product._id,
+      isApproved: true
+    })
+      .populate("user", "name")
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const reviewCount = reviews.length;
+    const averageRating = reviewCount
+      ? Number((reviews.reduce((sum, r) => sum + (r.rating || 0), 0) / reviewCount).toFixed(1))
+      : 4.8;
+
     res.status(200).json({
       success: true,
-      data: formattedProduct
+      data: {
+        ...formattedProduct,
+        reviewsList: reviews,
+        reviewCount,
+        rating: averageRating
+      }
     });
   }
 );
+
+exports.attachCategories = attachCategories;
+exports.attachInventory = attachInventory;
 
 // ============================================
 // CREATE PRODUCT
@@ -432,6 +460,19 @@ exports.createProduct = asyncHandler(
       ),
       brand: brand || "Fashion Hub",
       isFeatured: Boolean(isFeatured),
+      isNewArrival: Boolean(req.body.isNewArrival),
+      isBestSeller: Boolean(req.body.isBestSeller),
+      isTrending: Boolean(req.body.isTrending),
+      showInAllProducts:
+        req.body.showInAllProducts !== undefined
+          ? Boolean(req.body.showInAllProducts)
+          : true,
+      colorImages: Array.isArray(req.body.colorImages)
+        ? req.body.colorImages
+        : [],
+      specifications: Array.isArray(req.body.specifications)
+        ? req.body.specifications
+        : [],
       isActive: true
     });
 
@@ -539,6 +580,25 @@ exports.updateProduct = asyncHandler(
 
     if (description !== undefined) {
       product.description = description;
+    }
+
+    [
+      "isNewArrival",
+      "isBestSeller",
+      "isTrending",
+      "showInAllProducts",
+    ].forEach((flag) => {
+      if (req.body[flag] !== undefined) {
+        product[flag] = Boolean(req.body[flag]);
+      }
+    });
+
+    if (Array.isArray(req.body.colorImages)) {
+      product.colorImages = req.body.colorImages;
+    }
+
+    if (Array.isArray(req.body.specifications)) {
+      product.specifications = req.body.specifications;
     }
 
     if (price !== undefined) {

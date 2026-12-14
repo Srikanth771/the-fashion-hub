@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import apiRequest from "../../services/api";
 
 // ==========================================
 // HERO IMAGES
@@ -19,23 +21,11 @@ import hero4 from "../../assets/hero/hero-4.jpeg";
 // Add / remove images from here
 // ==========================================
 
-const banners = [
-  {
-    id: 1,
-    image: hero1,
-  },
-  {
-    id: 2,
-    image: hero2,
-  },
-  {
-    id: 3,
-    image: hero3,
-  },
-  {
-    id: 4,
-    image: hero4,
-  },
+const defaultBanners = [
+  { id: 1, image: hero1, linkUrl: "/products" },
+  { id: 2, image: hero2, linkUrl: "/new-arrivals" },
+  { id: 3, image: hero3, linkUrl: "/trending" },
+  { id: 4, image: hero4, linkUrl: "/flash-deals" },
 ];
 
 // ==========================================
@@ -43,8 +33,33 @@ const banners = [
 // ==========================================
 
 export default function Hero() {
+  const navigate = useNavigate();
+  const [banners, setBanners] = useState(defaultBanners);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await apiRequest("/ads/public?placement=hero", {
+          method: "GET",
+        });
+        const list = res?.data || [];
+        if (list.length > 0) {
+          setBanners(
+            list.map((b) => ({
+              id: b._id,
+              image: b.imageUrl,
+              title: b.title,
+              linkUrl: b.linkUrl || "/products",
+            }))
+          );
+        }
+      } catch {
+        // Keep default banners if API fails
+      }
+    })();
+  }, []);
 
   // ========================================
   // NEXT SLIDE
@@ -101,7 +116,7 @@ export default function Hero() {
           FULL WIDTH HERO
       ======================================= */}
 
-      <div className="relative w-full h-250px sm:h-310px md:h-[470px] lg:h-[420px] xl:h-[520px]">
+      <div className="relative w-full h-[180px] sm:h-[250px] md:h-[310px] lg:h-[350px] xl:h-[380px]">
 
         {/* ======================================
             IMAGE SLIDER
@@ -109,9 +124,13 @@ export default function Hero() {
 
         <AnimatePresence mode="wait">
           <motion.img
-            key={banners[currentSlide].id}
-            src={banners[currentSlide].image}
-            alt={`Fashion Hub Banner ${currentSlide + 1}`}
+            key={banners[currentSlide]?.id}
+            src={banners[currentSlide]?.image}
+            alt={banners[currentSlide]?.title || `Fashion Hub Banner ${currentSlide + 1}`}
+            onClick={() => {
+              const link = banners[currentSlide]?.linkUrl;
+              if (link) navigate(link);
+            }}
             initial={{
               opacity: 0,
               x: 80,
