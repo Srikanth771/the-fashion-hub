@@ -37,7 +37,7 @@ export default function ReviewsTab({
         <div className="flex items-center gap-2.5 mb-4">
           <MessageSquarePlus size={20} className="text-[#b59632]" />
           <div>
-            <h2 className="text-xl font-bold text-[#0B2341]">
+            <h2 className="text-xl font-bold text-[#111827]">
               My Product Reviews
             </h2>
             <p className="text-xs sm:text-sm text-gray-500">
@@ -52,7 +52,7 @@ export default function ReviewsTab({
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#0B2341] mb-1">
+              <label className="block text-xs font-semibold text-[#111827] mb-1">
                 Select Product
               </label>
               <select
@@ -70,7 +70,7 @@ export default function ReviewsTab({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#0B2341] mb-1">
+              <label className="block text-xs font-semibold text-[#111827] mb-1">
                 Rating
               </label>
               <div className="flex items-center gap-2 h-10">
@@ -91,7 +91,7 @@ export default function ReviewsTab({
                     />
                   </button>
                 ))}
-                <span className="text-xs font-bold text-[#0B2341] ml-1">
+                <span className="text-xs font-bold text-[#111827] ml-1">
                   {rating}/5
                 </span>
               </div>
@@ -99,7 +99,7 @@ export default function ReviewsTab({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0B2341] mb-1">
+            <label className="block text-xs font-semibold text-[#111827] mb-1">
               Your Review
             </label>
             <textarea
@@ -116,7 +116,7 @@ export default function ReviewsTab({
             <button
               type="submit"
               disabled={submitting || !selectedProduct}
-              className="rounded-xl bg-[#0B2341] hover:bg-[#163761] text-white px-5 py-2.5 text-xs font-semibold transition cursor-pointer disabled:opacity-60"
+              className="rounded-xl bg-[#111827] hover:bg-[#374151] text-white px-5 py-2.5 text-xs font-semibold transition cursor-pointer disabled:opacity-60"
             >
               {submitting ? "Submitting..." : "Submit Review"}
             </button>
@@ -126,7 +126,7 @@ export default function ReviewsTab({
 
       {/* SUBMITTED REVIEWS LIST */}
       <div className="rounded-2xl bg-white border border-gray-200 p-5 sm:p-6 shadow-sm">
-        <h3 className="text-base font-bold text-[#0B2341] mb-4">
+        <h3 className="text-base font-bold text-[#111827] mb-4">
           Submitted Reviews ({reviews.length})
         </h3>
 
@@ -161,7 +161,7 @@ export default function ReviewsTab({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <Link
                         to={prod._id ? `/product/${prod._id}` : "/products"}
-                        className="text-sm font-bold text-[#0B2341] hover:text-[#b59632]"
+                        className="text-sm font-bold text-[#111827] hover:text-[#b59632]"
                       >
                         {prod.name || "Product"}
                       </Link>

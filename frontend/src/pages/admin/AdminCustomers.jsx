@@ -89,7 +89,7 @@ export default function AdminCustomers() {
       {/* HEADER */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#141e32]">Customers</h1>
+          <h1 className="text-xl font-bold text-[#111827]">Customers</h1>
           <p className="mt-0.5 text-xs text-gray-500">
             View your registered customers and their purchase details from MongoDB.
           </p>
@@ -116,9 +116,9 @@ export default function AdminCustomers() {
         <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
           <div className="flex items-center justify-between">
             <p className="text-xs text-gray-500">Total Customers</p>
-            <Users size={18} className="text-[#141e32]" />
+            <Users size={18} className="text-[#111827]" />
           </div>
-          <h2 className="mt-2 text-2xl font-bold text-[#141e32]">
+          <h2 className="mt-2 text-2xl font-bold text-[#111827]">
             {customers.length}
           </h2>
         </div>
@@ -148,7 +148,7 @@ export default function AdminCustomers() {
       <div className="rounded-xl border border-gray-100 bg-white shadow-sm">
         <div className="flex flex-col gap-3 border-b border-gray-100 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-sm font-bold text-[#141e32]">
+            <h2 className="text-sm font-bold text-[#111827]">
               All Customers ({filteredCustomers.length})
             </h2>
             <p className="text-[11px] text-gray-400">
@@ -214,11 +214,11 @@ export default function AdminCustomers() {
                   <tr key={c._id} className="hover:bg-gray-50 transition">
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#141e32] text-xs font-bold text-[#D4AF37]">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#111827] text-xs font-bold text-[#D4AF37]">
                           {getInitials(c.name)}
                         </div>
                         <div>
-                          <p className="font-semibold text-[#141e32]">
+                          <p className="font-semibold text-[#111827]">
                             {c.name || "Customer"}
                           </p>
                           <span
@@ -259,11 +259,11 @@ export default function AdminCustomers() {
                       </p>
                     </td>
 
-                    <td className="px-4 py-3.5 font-bold text-[#141e32]">
+                    <td className="px-4 py-3.5 font-bold text-[#111827]">
                       {c.ordersCount || 0}
                     </td>
 
-                    <td className="px-4 py-3.5 font-bold text-[#141e32]">
+                    <td className="px-4 py-3.5 font-bold text-[#111827]">
                       ₹{Number(c.totalSpent || 0).toLocaleString("en-IN")}
                     </td>
 

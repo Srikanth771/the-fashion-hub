@@ -146,7 +146,7 @@ export default function OrdersTab({
       <div className="rounded-2xl bg-white border border-gray-200 p-5 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold text-[#0B2341]">My Orders</h2>
+            <h2 className="text-xl font-bold text-[#111827]">My Orders</h2>
             <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
               View, track, download invoices, and manage your orders from the database.
             </p>
@@ -175,7 +175,7 @@ export default function OrdersTab({
               onClick={() => setStatusFilter(f.key)}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                 statusFilter === f.key
-                  ? "bg-[#0B2341] text-white"
+                  ? "bg-[#111827] text-white"
                   : "bg-gray-100 text-gray-600 hover:bg-gray-200"
               }`}
             >
@@ -189,7 +189,7 @@ export default function OrdersTab({
       {filteredOrders.length === 0 ? (
         <div className="rounded-2xl bg-white border border-gray-200 p-12 text-center shadow-sm">
           <Package size={40} className="mx-auto text-gray-300 mb-3" />
-          <h3 className="text-base font-bold text-[#0B2341]">
+          <h3 className="text-base font-bold text-[#111827]">
             No matching orders found
           </h3>
           <p className="text-xs sm:text-sm text-gray-500 mt-1">
@@ -197,7 +197,7 @@ export default function OrdersTab({
           </p>
           <Link
             to="/products"
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#0B2341] text-white px-5 py-2.5 text-xs font-semibold hover:bg-[#163761] transition"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#111827] text-white px-5 py-2.5 text-xs font-semibold hover:bg-[#374151] transition"
           >
             Shop Products
           </Link>
@@ -216,7 +216,7 @@ export default function OrdersTab({
                   <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-xs">
                     <div>
                       <span className="text-gray-400">Order #</span>
-                      <p className="font-bold text-[#0B2341] text-sm">
+                      <p className="font-bold text-[#111827] text-sm">
                         {order.orderNumber}
                       </p>
                     </div>
@@ -234,7 +234,7 @@ export default function OrdersTab({
 
                     <div>
                       <span className="text-gray-400">Total Amount</span>
-                      <p className="font-bold text-[#0B2341]">
+                      <p className="font-bold text-[#111827]">
                         ₹{Number(order.totalAmount || 0).toLocaleString("en-IN")}
                       </p>
                     </div>
@@ -289,12 +289,12 @@ export default function OrdersTab({
                             {prodId ? (
                               <Link
                                 to={`/product/${prodId}`}
-                                className="text-sm font-semibold text-[#0B2341] hover:text-[#b59632] line-clamp-1"
+                                className="text-sm font-semibold text-[#111827] hover:text-[#b59632] line-clamp-1"
                               >
                                 {item.name}
                               </Link>
                             ) : (
-                              <p className="text-sm font-semibold text-[#0B2341]">
+                              <p className="text-sm font-semibold text-[#111827]">
                                 {item.name}
                               </p>
                             )}
@@ -306,7 +306,7 @@ export default function OrdersTab({
                           </div>
                         </div>
 
-                        <p className="text-sm font-bold text-[#0B2341] shrink-0">
+                        <p className="text-sm font-bold text-[#111827] shrink-0">
                           ₹
                           {Number(
                             (item.price || 0) * (item.quantity || 1)
@@ -322,7 +322,7 @@ export default function OrdersTab({
                   <button
                     type="button"
                     onClick={() => setSelectedOrder(order)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B2341] hover:text-[#b59632] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111827] hover:text-[#b59632] cursor-pointer"
                   >
                     <FileText size={14} />
                     View Details & Invoice
@@ -332,7 +332,7 @@ export default function OrdersTab({
                     <button
                       type="button"
                       onClick={() => onTrackOrder(order.orderNumber)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white hover:border-[#D4AF37] px-3 py-1.5 text-xs font-semibold text-[#0B2341] transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white hover:border-[#D4AF37] px-3 py-1.5 text-xs font-semibold text-[#111827] transition cursor-pointer"
                     >
                       <Truck size={13} />
                       Track Order
@@ -341,7 +341,7 @@ export default function OrdersTab({
                     <button
                       type="button"
                       onClick={() => onReorder(order)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2341] hover:bg-[#163761] px-3 py-1.5 text-xs font-semibold text-white transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#111827] hover:bg-[#374151] px-3 py-1.5 text-xs font-semibold text-white transition cursor-pointer"
                     >
                       <RotateCcw size={13} />
                       Reorder
@@ -372,7 +372,7 @@ export default function OrdersTab({
           <div className="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-200">
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 sticky top-0 bg-white">
               <div>
-                <h3 className="text-lg font-bold text-[#0B2341]">
+                <h3 className="text-lg font-bold text-[#111827]">
                   Order {selectedOrder.orderNumber}
                 </h3>
                 <p className="text-xs text-gray-500">
@@ -395,7 +395,7 @@ export default function OrdersTab({
                   <MapPin size={13} className="text-[#b59632]" />
                   Delivery Address
                 </p>
-                <p className="font-semibold text-[#0B2341]">
+                <p className="font-semibold text-[#111827]">
                   {selectedOrder.shippingAddress?.name || selectedOrder.customer?.name}
                 </p>
                 <p className="text-xs text-gray-600 mt-1">
@@ -425,7 +425,7 @@ export default function OrdersTab({
                       {item.name} ({item.size || "-"}, {item.color || "-"}) ×{" "}
                       {item.quantity}
                     </span>
-                    <span className="font-bold text-[#0B2341]">
+                    <span className="font-bold text-[#111827]">
                       ₹{Number(item.price * item.quantity).toLocaleString("en-IN")}
                     </span>
                   </div>
@@ -453,7 +453,7 @@ export default function OrdersTab({
                       : "FREE"}
                   </span>
                 </div>
-                <div className="flex justify-between font-bold text-sm text-[#0B2341] pt-2 border-t border-gray-200">
+                <div className="flex justify-between font-bold text-sm text-[#111827] pt-2 border-t border-gray-200">
                   <span>Total Amount</span>
                   <span>
                     ₹{Number(selectedOrder.totalAmount || 0).toLocaleString("en-IN")}
@@ -465,7 +465,7 @@ export default function OrdersTab({
                 <button
                   type="button"
                   onClick={() => downloadInvoice(selectedOrder)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#0B2341] hover:bg-[#163761] text-white px-4 py-2.5 text-xs font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#111827] hover:bg-[#374151] text-white px-4 py-2.5 text-xs font-semibold cursor-pointer"
                 >
                   <Download size={14} />
                   Download Invoice PDF

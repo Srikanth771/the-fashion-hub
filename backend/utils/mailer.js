@@ -135,7 +135,82 @@ const sendForgotPasswordEmail = async ({ to, name, resetUrl }) => {
   return { sent: true };
 };
 
+/**
+ * Send order confirmation + invoice email after successful order placement.
+ */
+const sendOrderConfirmationEmail = async ({ to, name, order }) => {
+  const { from } = getMailConfig();
+  const transporter = createTransporter();
+
+  if (!transporter) {
+    console.warn(
+      `[Mailer] SMTP_PASS not set in .env. Skipping order confirmation email to ${to}.`
+    );
+    return { sent: false, reason: "SMTP_PASS_NOT_CONFIGURED" };
+  }
+
+  const itemsRows = (order.items || [])
+    .map(
+      (it) => `
+      <tr>
+        <td style="padding:8px;border-bottom:1px solid #e5e7eb;">${it.name}${
+        it.size ? ` (${it.size})` : ""
+      }</td>
+        <td style="padding:8px;border-bottom:1px solid #e5e7eb;text-align:center;">${
+          it.quantity || 1
+        }</td>
+        <td style="padding:8px;border-bottom:1px solid #e5e7eb;text-align:right;">₹${Number(
+          it.price || 0
+        ).toLocaleString("en-IN")}</td>
+      </tr>`
+    )
+    .join("");
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 640px; margin: 0 auto; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
+      <div style="background: #111827; color: #fff; padding: 22px 26px; text-align: center;">
+        <h1 style="margin: 0; font-size: 20px; color: #D4AF37;">THE FASHION HUB — Order Confirmed & Invoice</h1>
+        <p style="margin: 4px 0 0; font-size: 12px; color: #d1d5db;">Order #${order.orderNumber}</p>
+      </div>
+      <div style="padding: 24px;">
+        <p style="font-size: 14px; color: #111827;">Hi <strong>${name || "Customer"}</strong>, thank you for your order!</p>
+        <p style="font-size: 13px; color: #4b5563;">Payment Method: <strong>${String(
+          order.paymentMethod || "COD"
+        ).toUpperCase()}</strong> • Status: <strong>${order.orderStatus}</strong></p>
+        <table style="width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13px;">
+          <thead>
+            <tr style="background: #f9fafb; text-align: left;">
+              <th style="padding: 8px;">Item</th>
+              <th style="padding: 8px; text-align: center;">Qty</th>
+              <th style="padding: 8px; text-align: right;">Price</th>
+            </tr>
+          </thead>
+          <tbody>${itemsRows}</tbody>
+        </table>
+        <div style="margin-top: 16px; text-align: right; font-size: 14px;">
+          <p style="margin: 4px 0;"><strong>Total Paid/Payable: ₹${Number(
+            order.totalAmount || 0
+          ).toLocaleString("en-IN")}</strong></p>
+        </div>
+      </div>
+    </div>
+  `;
+
+  await transporter.sendMail({
+    from,
+    to,
+    subject: `Order Confirmed & Invoice #${order.orderNumber} — The Fashion Hub`,
+    text: `Hi ${name || "Customer"}, your order #${order.orderNumber} for ₹${
+      order.totalAmount
+    } is confirmed.`,
+    html,
+  });
+
+  return { sent: true };
+};
+
 module.exports = {
   sendRegistrationEmail,
   sendForgotPasswordEmail,
+  sendOrderConfirmationEmail,
 };

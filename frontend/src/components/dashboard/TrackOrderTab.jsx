@@ -76,7 +76,7 @@ export default function TrackOrderTab({ orders = [], initialOrderNumber = "" }) 
             <Truck size={20} />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-[#0B2341]">Track Order</h2>
+            <h2 className="text-xl font-bold text-[#111827]">Track Order</h2>
             <p className="text-xs sm:text-sm text-gray-500">
               Real-time shipment progress fetched from your Fashion Hub orders.
             </p>
@@ -101,7 +101,7 @@ export default function TrackOrderTab({ orders = [], initialOrderNumber = "" }) 
           <button
             type="submit"
             disabled={loading}
-            className="h-11 px-6 rounded-xl bg-[#0B2341] hover:bg-[#163761] text-white text-sm font-semibold transition cursor-pointer disabled:opacity-60"
+            className="h-11 px-6 rounded-xl bg-[#111827] hover:bg-[#374151] text-white text-sm font-semibold transition cursor-pointer disabled:opacity-60"
           >
             {loading ? "Tracking..." : "Track Now"}
           </button>
@@ -124,7 +124,7 @@ export default function TrackOrderTab({ orders = [], initialOrderNumber = "" }) 
                   }}
                   className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition cursor-pointer ${
                     trackedOrder?.orderNumber === ord.orderNumber
-                      ? "bg-[#0B2341] text-[#D4AF37] border-[#0B2341]"
+                      ? "bg-[#111827] text-[#D4AF37] border-[#111827]"
                       : "bg-gray-50 text-gray-700 border-gray-200 hover:border-[#D4AF37]"
                   }`}
                 >
@@ -152,7 +152,7 @@ export default function TrackOrderTab({ orders = [], initialOrderNumber = "" }) 
               <span className="text-xs font-bold uppercase tracking-wider text-[#b59632]">
                 {trackedOrder.trackingInfo?.carrier || "Fashion Hub Express"}
               </span>
-              <h3 className="text-xl font-bold text-[#0B2341] mt-0.5">
+              <h3 className="text-xl font-bold text-[#111827] mt-0.5">
                 Order {trackedOrder.orderNumber}
               </h3>
               <p className="text-xs text-gray-500 mt-1">
@@ -166,7 +166,7 @@ export default function TrackOrderTab({ orders = [], initialOrderNumber = "" }) 
 
             <div className="text-left sm:text-right">
               <p className="text-xs text-gray-500">Estimated Delivery</p>
-              <p className="text-sm font-bold text-[#0B2341] mt-0.5">
+              <p className="text-sm font-bold text-[#111827] mt-0.5">
                 {isCancelled
                   ? "Cancelled"
                   : trackedOrder.trackingInfo?.estimatedDelivery
@@ -200,7 +200,7 @@ export default function TrackOrderTab({ orders = [], initialOrderNumber = "" }) 
                       <div
                         className={`w-9 h-9 rounded-full flex items-center justify-center border-2 z-10 transition ${
                           done
-                            ? "bg-[#0B2341] border-[#D4AF37] text-[#D4AF37]"
+                            ? "bg-[#111827] border-[#D4AF37] text-[#D4AF37]"
                             : "bg-white border-gray-200 text-gray-400"
                         }`}
                       >
@@ -208,7 +208,7 @@ export default function TrackOrderTab({ orders = [], initialOrderNumber = "" }) 
                       </div>
                       <span
                         className={`mt-2 text-[11px] sm:text-xs font-semibold ${
-                          done ? "text-[#0B2341]" : "text-gray-400"
+                          done ? "text-[#111827]" : "text-gray-400"
                         }`}
                       >
                         {step.label}
@@ -223,7 +223,7 @@ export default function TrackOrderTab({ orders = [], initialOrderNumber = "" }) 
           {/* TIMELINE + SHIPPING */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
             <div>
-              <h4 className="text-sm font-bold text-[#0B2341] mb-3">
+              <h4 className="text-sm font-bold text-[#111827] mb-3">
                 Shipment Timeline
               </h4>
               <div className="space-y-3 border-l-2 border-[#D4AF37]/40 pl-4">
@@ -239,7 +239,7 @@ export default function TrackOrderTab({ orders = [], initialOrderNumber = "" }) 
                 ).map((event, idx) => (
                   <div key={idx} className="relative">
                     <span className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-[#D4AF37]" />
-                    <p className="text-xs font-bold uppercase text-[#0B2341]">
+                    <p className="text-xs font-bold uppercase text-[#111827]">
                       {event.status}
                     </p>
                     <p className="text-xs text-gray-600 mt-0.5">{event.note}</p>
@@ -253,7 +253,7 @@ export default function TrackOrderTab({ orders = [], initialOrderNumber = "" }) 
 
             <div className="space-y-4">
               <div className="rounded-xl bg-gray-50 border border-gray-200 p-4">
-                <p className="text-xs font-bold text-[#0B2341] flex items-center gap-1.5 mb-2">
+                <p className="text-xs font-bold text-[#111827] flex items-center gap-1.5 mb-2">
                   <MapPin size={14} className="text-[#b59632]" />
                   Delivery Address
                 </p>
@@ -269,7 +269,7 @@ export default function TrackOrderTab({ orders = [], initialOrderNumber = "" }) 
               </div>
 
               <div className="rounded-xl bg-gray-50 border border-gray-200 p-4">
-                <p className="text-xs font-bold text-[#0B2341] flex items-center gap-1.5 mb-2">
+                <p className="text-xs font-bold text-[#111827] flex items-center gap-1.5 mb-2">
                   <Package size={14} className="text-[#b59632]" />
                   Items ({trackedOrder.items?.length || 0})
                 </p>

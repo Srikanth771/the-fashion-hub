@@ -18,7 +18,7 @@ const AdminNavbar = ({ setSidebarOpen }) => {
         </button>
 
         <div>
-          <h2 className="text-lg font-bold text-[#141e32]">
+          <h2 className="text-lg font-bold text-[#111827]">
             Admin Dashboard
           </h2>
           <p className="hidden text-xs text-gray-500 sm:block">
@@ -52,12 +52,12 @@ const AdminNavbar = ({ setSidebarOpen }) => {
 
         {/* Admin Profile */}
         <div className="flex items-center gap-2 border-l border-gray-200 pl-3 sm:pl-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#141e32] font-bold text-[#d49a4b]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#111827] font-bold text-[#d49a4b]">
             A
           </div>
 
           <div className="hidden sm:block">
-            <p className="text-sm font-semibold text-[#141e32]">
+            <p className="text-sm font-semibold text-[#111827]">
               Admin
             </p>
             <p className="text-xs text-gray-500">

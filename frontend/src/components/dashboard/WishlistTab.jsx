@@ -29,7 +29,7 @@ export default function WishlistTab({
     <div className="space-y-5">
       <div className="rounded-2xl bg-white border border-gray-200 p-5 sm:p-6 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-[#0B2341]">My Wishlist</h2>
+          <h2 className="text-xl font-bold text-[#111827]">My Wishlist</h2>
           <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
             {wishlist.length} saved {wishlist.length === 1 ? "item" : "items"} synced with your account.
           </p>
@@ -37,7 +37,7 @@ export default function WishlistTab({
 
         <Link
           to="/products"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B2341] hover:text-[#b59632]"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111827] hover:text-[#b59632]"
         >
           Explore Catalog <ArrowRight size={14} />
         </Link>
@@ -46,7 +46,7 @@ export default function WishlistTab({
       {wishlist.length === 0 ? (
         <div className="rounded-2xl bg-white border border-gray-200 p-12 text-center shadow-sm">
           <Heart size={40} className="mx-auto text-gray-300 mb-3" />
-          <h3 className="text-base font-bold text-[#0B2341]">
+          <h3 className="text-base font-bold text-[#111827]">
             Your Wishlist is Empty
           </h3>
           <p className="text-xs sm:text-sm text-gray-500 mt-1">
@@ -54,7 +54,7 @@ export default function WishlistTab({
           </p>
           <Link
             to="/products"
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#0B2341] text-white px-5 py-2.5 text-xs font-semibold hover:bg-[#163761] transition"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#111827] text-white px-5 py-2.5 text-xs font-semibold hover:bg-[#374151] transition"
           >
             <ShoppingBag size={14} />
             Browse Store
@@ -95,7 +95,7 @@ export default function WishlistTab({
                           {product.category?.name || product.brand || "Fashion Hub"}
                         </p>
                         <Link to={`/product/${product._id}`}>
-                          <h3 className="text-sm font-bold text-[#0B2341] hover:text-[#b59632] line-clamp-1 mt-0.5">
+                          <h3 className="text-sm font-bold text-[#111827] hover:text-[#b59632] line-clamp-1 mt-0.5">
                             {product.name}
                           </h3>
                         </Link>
@@ -112,7 +112,7 @@ export default function WishlistTab({
                     </div>
 
                     <div className="mt-1.5 flex items-baseline gap-2">
-                      <span className="text-base font-extrabold text-[#0B2341]">
+                      <span className="text-base font-extrabold text-[#111827]">
                         ₹{selling.toLocaleString("en-IN")}
                       </span>
                       {original > selling && (
@@ -143,7 +143,7 @@ export default function WishlistTab({
                           ? "bg-gray-200 text-gray-400 cursor-not-allowed"
                           : isAdded
                           ? "bg-emerald-600 text-white"
-                          : "bg-[#0B2341] hover:bg-[#163761] text-white"
+                          : "bg-[#111827] hover:bg-[#374151] text-white"
                       }`}
                     >
                       {isAdded ? (

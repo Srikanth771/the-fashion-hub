@@ -78,7 +78,7 @@ const AdminLogin = () => {
     <div className="min-h-screen bg-[#f4f5f7] flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-6xl min-h-[650px] bg-white rounded-2xl shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-2">
         {/* LEFT SIDE */}
-        <div className="hidden lg:flex flex-col justify-between bg-[#141e32] p-12 text-white relative overflow-hidden">
+        <div className="hidden lg:flex flex-col justify-between bg-[#111827] p-12 text-white relative overflow-hidden">
           <div className="absolute -right-24 -top-24 w-80 h-80 border border-white/10 rounded-full" />
 
           <div className="absolute -bottom-32 -left-24 w-96 h-96 border border-white/10 rounded-full" />
@@ -136,7 +136,7 @@ const AdminLogin = () => {
               </div>
 
               <div>
-                <h2 className="font-bold text-xl text-[#141e32]">
+                <h2 className="font-bold text-xl text-[#111827]">
                   Fashion Hub
                 </h2>
 
@@ -150,7 +150,7 @@ const AdminLogin = () => {
                 <LockKeyhole size={27} />
               </div>
 
-              <h2 className="text-3xl font-bold text-[#141e32]">Admin Login</h2>
+              <h2 className="text-3xl font-bold text-[#111827]">Admin Login</h2>
 
               <p className="mt-2 text-gray-500 text-sm">
                 Please sign in to access your admin dashboard.
@@ -202,7 +202,7 @@ const AdminLogin = () => {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="text-gray-400 hover:text-[#141e32]"
+                    className="text-gray-400 hover:text-[#111827]"
                   >
                     {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
                   </button>

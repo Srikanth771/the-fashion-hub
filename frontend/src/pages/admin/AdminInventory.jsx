@@ -214,7 +214,7 @@ export default function AdminInventory() {
       {/* HEADER */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#141e32]">Inventory</h1>
+          <h1 className="text-xl font-bold text-[#111827]">Inventory</h1>
           <p className="mt-0.5 text-xs text-gray-500">
             Monitor stock levels and manage product sizes and colors from MongoDB.
           </p>
@@ -248,7 +248,7 @@ export default function AdminInventory() {
             <p className="text-xs text-gray-500">Total Units</p>
             <Boxes size={18} className="text-blue-600" />
           </div>
-          <h2 className="mt-2 text-2xl font-bold text-[#141e32]">
+          <h2 className="mt-2 text-2xl font-bold text-[#111827]">
             {totalUnits.toLocaleString("en-IN")}
           </h2>
         </div>
@@ -288,7 +288,7 @@ export default function AdminInventory() {
       <div className="rounded-xl border border-gray-100 bg-white shadow-sm">
         <div className="flex flex-col gap-3 border-b border-gray-100 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-sm font-bold text-[#141e32]">
+            <h2 className="text-sm font-bold text-[#111827]">
               Stock by Size and Color ({filteredProducts.length})
             </h2>
             <p className="text-[11px] text-gray-400">
@@ -391,7 +391,7 @@ export default function AdminInventory() {
                             className="h-10 w-10 rounded-lg border border-gray-200 object-cover shrink-0"
                           />
                           <div>
-                            <p className="font-semibold text-[#141e32]">
+                            <p className="font-semibold text-[#111827]">
                               {p.name}
                             </p>
                             <p className="text-[10px] text-gray-400">
@@ -439,7 +439,7 @@ export default function AdminInventory() {
                         </div>
                       </td>
 
-                      <td className="px-4 py-3 font-bold text-[#141e32]">
+                      <td className="px-4 py-3 font-bold text-[#111827]">
                         {total}
                       </td>
 
@@ -458,7 +458,7 @@ export default function AdminInventory() {
                           <button
                             type="button"
                             onClick={() => openUpdateModal(p)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-[11px] font-semibold text-[#141e32] hover:bg-blue-50 hover:border-blue-200 cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-[11px] font-semibold text-[#111827] hover:bg-blue-50 hover:border-blue-200 cursor-pointer"
                           >
                             <Pencil size={12} />
                             Update
@@ -486,7 +486,7 @@ export default function AdminInventory() {
       {selectedProduct && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
           <div className="my-8 w-full max-w-2xl rounded-2xl bg-white shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between bg-[#141e32] px-6 py-4 text-white">
+            <div className="flex items-center justify-between bg-[#111827] px-6 py-4 text-white">
               <div>
                 <h2 className="text-base font-bold">
                   Update Inventory — {selectedProduct.name}
@@ -537,7 +537,7 @@ export default function AdminInventory() {
               </div>
 
               <div>
-                <p className="font-bold text-[#141e32] mb-2">
+                <p className="font-bold text-[#111827] mb-2">
                   Variant Stock Levels ({editVariants.length} variants)
                 </p>
                 <div className="space-y-2">
@@ -547,7 +547,7 @@ export default function AdminInventory() {
                       className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-3 py-2"
                     >
                       <div>
-                        <p className="font-semibold text-[#141e32]">
+                        <p className="font-semibold text-[#111827]">
                           Size: {v.size} • Color: {v.color}
                         </p>
                         <p className="text-[10px] text-gray-400">SKU: {v.sku}</p>
@@ -613,7 +613,7 @@ export default function AdminInventory() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-lg bg-[#141e32] px-6 py-2 font-semibold text-white hover:bg-[#26364d] disabled:opacity-50 cursor-pointer"
+                  className="rounded-lg bg-[#111827] px-6 py-2 font-semibold text-white hover:bg-[#374151] disabled:opacity-50 cursor-pointer"
                 >
                   {saving ? "Updating..." : "Update Stock"}
                 </button>

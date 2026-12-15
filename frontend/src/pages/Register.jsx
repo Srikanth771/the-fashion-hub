@@ -134,7 +134,7 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#081C35] px-3 sm:px-5 py-4 sm:py-5">
+    <div className="min-h-screen bg-[#111827] px-3 sm:px-5 py-4 sm:py-5">
       {/* Main Wrapper */}
       <div className="max-w-[1000px] mx-auto">
         {/* Logo */}
@@ -155,7 +155,7 @@ const Register = () => {
                 LEFT PANEL
             ================================================= */}
 
-            <div className="bg-[#0B2341] text-white px-6 sm:px-8 lg:px-9 py-6 sm:py-7 flex flex-col justify-between">
+            <div className="bg-[#111827] text-white px-6 sm:px-8 lg:px-9 py-6 sm:py-7 flex flex-col justify-between">
               <div>
                 <p className="text-[#D4AF37] text-[10px] sm:text-xs font-semibold tracking-[0.2em] uppercase mb-1.5">
                   THE FASHION HUB
@@ -573,7 +573,7 @@ const Register = () => {
         {/* =====================================================
             FEATURES BAR
         ===================================================== */}
-        <div className="mt-3 border border-[#294361] rounded-md bg-[#0B2341] px-4 sm:px-6 py-3.5">
+        <div className="mt-3 border border-[#294361] rounded-md bg-[#111827] px-4 sm:px-6 py-3.5">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-5">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 flex-shrink-0 rounded-md border border-[#3A506D] bg-[#102D50] flex items-center justify-center">

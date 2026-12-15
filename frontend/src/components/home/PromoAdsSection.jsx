@@ -31,7 +31,7 @@ export default function PromoAdsSection() {
               key={ad._id || idx}
               whileHover={{ y: -4, scale: 1.01 }}
               transition={{ duration: 0.25 }}
-              className="group relative h-44 sm:h-52 rounded-2xl overflow-hidden shadow-sm border border-gray-200 bg-[#0B2341]"
+              className="group relative h-44 sm:h-52 rounded-2xl overflow-hidden shadow-sm border border-gray-200 bg-[#111827]"
             >
               <Link to={ad.linkUrl || "/flash-deals"} className="block w-full h-full">
                 <img
@@ -39,7 +39,7 @@ export default function PromoAdsSection() {
                   alt={ad.title}
                   className="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-500"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#0B2341]/90 via-[#0B2341]/50 to-transparent p-5 flex flex-col justify-end">
+                <div className="absolute inset-0 bg-gradient-to-r from-[#111827]/90 via-[#111827]/50 to-transparent p-5 flex flex-col justify-end">
                   <h3 className="text-base sm:text-lg font-bold text-white">
                     {ad.title}
                   </h3>

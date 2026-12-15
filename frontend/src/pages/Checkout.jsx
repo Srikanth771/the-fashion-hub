@@ -353,7 +353,7 @@ export default function Checkout() {
           <div className="flex flex-col sm:flex-row gap-3 mt-4">
             <Link
               to="/profile?tab=orders"
-              className="flex-1 bg-[#0B2341] text-white py-3 rounded-full font-semibold text-sm text-center hover:bg-[#1a3a60] transition"
+              className="flex-1 bg-[#111827] text-white py-3 rounded-full font-semibold text-sm text-center hover:bg-[#374151] transition"
             >
               Track My Order
             </Link>
@@ -386,7 +386,7 @@ export default function Checkout() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-[#0B2341] text-white px-4 py-4">
+      <div className="bg-[#111827] text-white px-4 py-4">
         <div className="max-w-6xl mx-auto flex items-center gap-4">
           <button
             onClick={() => navigate(-1)}
@@ -496,7 +496,7 @@ export default function Checkout() {
                 {!showNewAddrForm ? (
                   <button
                     onClick={() => setShowNewAddrForm(true)}
-                    className="flex items-center gap-2 text-sm text-[#0B2341] font-medium border border-dashed border-gray-300 rounded-xl px-4 py-3 hover:border-[#D4AF37] transition w-full"
+                    className="flex items-center gap-2 text-sm text-[#111827] font-medium border border-dashed border-gray-300 rounded-xl px-4 py-3 hover:border-[#D4AF37] transition w-full"
                   >
                     <Plus size={16} />
                     Add New Address
@@ -585,7 +585,7 @@ export default function Checkout() {
                               }
                               className={`px-4 py-1.5 rounded-full text-xs border ${
                                 newAddr.type === t
-                                  ? "border-[#D4AF37] bg-yellow-50 text-[#0B2341] font-medium"
+                                  ? "border-[#D4AF37] bg-yellow-50 text-[#111827] font-medium"
                                   : "border-gray-200 text-gray-500"
                               }`}
                             >
@@ -599,7 +599,7 @@ export default function Checkout() {
                     <button
                       onClick={handleSaveAddress}
                       disabled={savingAddr}
-                      className="mt-4 w-full bg-[#0B2341] text-white py-2.5 rounded-full text-sm font-semibold flex items-center justify-center gap-2 hover:bg-[#1a3a60] transition disabled:opacity-60"
+                      className="mt-4 w-full bg-[#111827] text-white py-2.5 rounded-full text-sm font-semibold flex items-center justify-center gap-2 hover:bg-[#374151] transition disabled:opacity-60"
                     >
                       {savingAddr ? (
                         <Loader2 className="animate-spin" size={16} />
@@ -766,7 +766,7 @@ export default function Checkout() {
                 <button
                   onClick={handleApplyCoupon}
                   disabled={couponLoading || !couponCode.trim()}
-                  className="px-5 bg-[#0B2341] text-white rounded-xl text-sm font-semibold flex items-center gap-2 hover:bg-[#1a3a60] transition disabled:opacity-50"
+                  className="px-5 bg-[#111827] text-white rounded-xl text-sm font-semibold flex items-center gap-2 hover:bg-[#374151] transition disabled:opacity-50"
                 >
                   {couponLoading ? (
                     <Loader2 className="animate-spin" size={14} />

@@ -56,7 +56,7 @@ const AdminSidebar = ({ open, setOpen }) => {
 
       {/* Sidebar */}
       <aside
-        className={`fixed left-0 top-0 z-50 flex h-dvh w-[283px] flex-col overflow-hidden bg-[#141e32] text-white transition-transform duration-300 ${
+        className={`fixed left-0 top-0 z-50 flex h-dvh w-[283px] flex-col overflow-hidden bg-[#111827] text-white transition-transform duration-300 ${
           open ? "translate-x-0" : "-translate-x-full"
         } lg:translate-x-0`}
       >

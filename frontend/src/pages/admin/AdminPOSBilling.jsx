@@ -455,7 +455,7 @@ const AdminPOSBilling = () => {
 
   const SectionTitle = ({ icon: Icon, title, subtitle }) => (
     <div className="mb-3 flex items-center gap-2.5 border-b border-slate-100 pb-2">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#142b4a] text-white">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#111827] text-white">
         <Icon size={16} />
       </div>
 
@@ -490,7 +490,7 @@ const AdminPOSBilling = () => {
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center print:hidden">
           <div>
             <div className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#142b4a] text-white">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#111827] text-white">
                 <Receipt size={18} />
               </div>
 
@@ -638,7 +638,7 @@ const AdminPOSBilling = () => {
                 </span>
               </div>
 
-              <div className="flex justify-between border-t border-dashed border-slate-400 pt-3 text-lg font-extrabold text-[#142b4a]">
+              <div className="flex justify-between border-t border-dashed border-slate-400 pt-3 text-lg font-extrabold text-[#111827]">
                 <span>Grand Total</span>
                 <span>{currency(generatedBill.total)}</span>
               </div>
@@ -687,7 +687,7 @@ const AdminPOSBilling = () => {
           <button
             type="button"
             onClick={printBill}
-            className="flex items-center justify-center gap-2 rounded-lg bg-[#142b4a] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#1d3c63]"
+            className="flex items-center justify-center gap-2 rounded-lg bg-[#111827] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#1d3c63]"
           >
             <Printer size={17} />
             Print Receipt
@@ -786,7 +786,7 @@ const AdminPOSBilling = () => {
       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#142b4a] text-white">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#111827] text-white">
               <Receipt size={17} />
             </div>
 
@@ -844,7 +844,7 @@ const AdminPOSBilling = () => {
 
           <button
             onClick={() => setShowReceipt(true)}
-            className="flex items-center justify-center gap-2 rounded-lg bg-[#142b4a] px-3 py-2 text-sm font-semibold text-white hover:bg-[#1d3c63]"
+            className="flex items-center justify-center gap-2 rounded-lg bg-[#111827] px-3 py-2 text-sm font-semibold text-white hover:bg-[#1d3c63]"
           >
             <Receipt size={15} />
             View Receipt
@@ -877,7 +877,7 @@ const AdminPOSBilling = () => {
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Enter customer name"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#142b4a]"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#111827]"
                 />
               </div>
 
@@ -891,7 +891,7 @@ const AdminPOSBilling = () => {
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   placeholder="Enter phone number"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#142b4a]"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#111827]"
                 />
               </div>
 
@@ -905,7 +905,7 @@ const AdminPOSBilling = () => {
                   value={customerEmail}
                   onChange={(e) => setCustomerEmail(e.target.value)}
                   placeholder="Enter email address (optional)"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#142b4a]"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#111827]"
                 />
               </div>
             </div>
@@ -934,7 +934,7 @@ const AdminPOSBilling = () => {
                     setSelectedProduct(null);
                     setSelectedSize("");
                   }}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#142b4a] focus:ring-2 focus:ring-blue-100"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#111827] focus:ring-2 focus:ring-blue-100"
                 >
                   <option value="">Select category</option>
 
@@ -963,7 +963,7 @@ const AdminPOSBilling = () => {
                     onChange={(e) => setSearch(e.target.value)}
                     disabled={!selectedCategory}
                     placeholder="Search product name..."
-                    className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm outline-none focus:border-[#142b4a] disabled:bg-slate-100"
+                    className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm outline-none focus:border-[#111827] disabled:bg-slate-100"
                   />
                 </div>
               </div>
@@ -1010,7 +1010,7 @@ const AdminPOSBilling = () => {
                       }}
                       className={`rounded-lg border p-2.5 text-left transition ${
                         selectedProduct?.id === product.id
-                          ? "border-[#142b4a] bg-blue-50 ring-1 ring-[#142b4a]"
+                          ? "border-[#111827] bg-blue-50 ring-1 ring-[#111827]"
                           : "border-slate-200 bg-white hover:border-slate-400 hover:bg-slate-50"
                       }`}
                     >
@@ -1019,7 +1019,7 @@ const AdminPOSBilling = () => {
                       </p>
 
                       <div className="mt-1.5 flex items-center justify-between gap-2">
-                        <span className="text-sm font-bold text-[#142b4a]">
+                        <span className="text-sm font-bold text-[#111827]">
                           {currency(product.price)}
                         </span>
 
@@ -1097,7 +1097,7 @@ const AdminPOSBilling = () => {
                     <button
                       type="button"
                       onClick={addToCart}
-                      className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#142b4a] px-3 py-2 text-sm font-semibold text-white transition hover:bg-[#1d3c63]"
+                      className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#111827] px-3 py-2 text-sm font-semibold text-white transition hover:bg-[#1d3c63]"
                     >
                       <Plus size={14} />
                       Add Product
@@ -1216,7 +1216,7 @@ const AdminPOSBilling = () => {
                   max={subtotal}
                   value={discount}
                   onChange={(e) => setDiscount(e.target.value)}
-                  className="w-28 rounded-lg border border-slate-300 px-2.5 py-1.5 text-right text-sm outline-none focus:border-[#142b4a]"
+                  className="w-28 rounded-lg border border-slate-300 px-2.5 py-1.5 text-right text-sm outline-none focus:border-[#111827]"
                 />
               </div>
 
@@ -1232,7 +1232,7 @@ const AdminPOSBilling = () => {
                   Total Amount
                 </span>
 
-                <span className="text-lg font-bold text-[#142b4a]">
+                <span className="text-lg font-bold text-[#111827]">
                   {currency(totalAmount)}
                 </span>
               </div>
@@ -1263,14 +1263,14 @@ const AdminPOSBilling = () => {
                     }}
                     className={`relative flex flex-col items-center justify-center gap-1.5 rounded-lg border p-2.5 text-center transition ${
                       active
-                        ? "border-[#142b4a] bg-blue-50 ring-1 ring-[#142b4a]"
+                        ? "border-[#111827] bg-blue-50 ring-1 ring-[#111827]"
                         : "border-slate-200 bg-white hover:border-slate-400 hover:bg-slate-50"
                     }`}
                   >
                     <div
                       className={`flex h-9 w-9 items-center justify-center rounded-lg ${
                         active
-                          ? "bg-[#142b4a] text-white"
+                          ? "bg-[#111827] text-white"
                           : "bg-slate-100 text-slate-500"
                       }`}
                     >
@@ -1290,7 +1290,7 @@ const AdminPOSBilling = () => {
                     {active && (
                       <CheckCircle
                         size={14}
-                        className="absolute right-1.5 top-1.5 text-[#142b4a]"
+                        className="absolute right-1.5 top-1.5 text-[#111827]"
                       />
                     )}
                   </button>
@@ -1299,7 +1299,7 @@ const AdminPOSBilling = () => {
             </div>
 
             {/* AMOUNT SUMMARY */}
-            <div className="mt-3 rounded-lg bg-[#142b4a] p-3 text-white">
+            <div className="mt-3 rounded-lg bg-[#111827] p-3 text-white">
               <p className="text-xs text-blue-100">
                 Amount to collect
               </p>
@@ -1392,7 +1392,7 @@ const AdminPOSBilling = () => {
               type="button"
               onClick={generateBill}
               disabled={cart.length === 0 || Boolean(generatedBill)}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-[#142b4a] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#1d3c63] disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-[#111827] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#1d3c63] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Receipt size={16} />
               Generate Bill

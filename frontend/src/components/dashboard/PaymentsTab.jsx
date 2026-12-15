@@ -59,7 +59,7 @@ export default function PaymentsTab({
       <div className="rounded-2xl bg-white border border-gray-200 p-5 sm:p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div>
-            <h2 className="text-xl font-bold text-[#0B2341]">
+            <h2 className="text-xl font-bold text-[#111827]">
               Payment Methods
             </h2>
             <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
@@ -70,7 +70,7 @@ export default function PaymentsTab({
           <button
             type="button"
             onClick={() => setShowForm(!showForm)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B2341] hover:bg-[#163761] text-white px-4 py-2.5 text-xs font-semibold transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#111827] hover:bg-[#374151] text-white px-4 py-2.5 text-xs font-semibold transition cursor-pointer"
           >
             <Plus size={15} />
             {showForm ? "Close Form" : "Add Payment Method"}
@@ -84,7 +84,7 @@ export default function PaymentsTab({
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-[#0B2341] mb-1">
+                <label className="block text-xs font-semibold text-[#111827] mb-1">
                   Method Type
                 </label>
                 <select
@@ -99,7 +99,7 @@ export default function PaymentsTab({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#0B2341] mb-1">
+                <label className="block text-xs font-semibold text-[#111827] mb-1">
                   Label (e.g. Google Pay, HDFC Visa)
                 </label>
                 <input
@@ -113,7 +113,7 @@ export default function PaymentsTab({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#0B2341] mb-1">
+                <label className="block text-xs font-semibold text-[#111827] mb-1">
                   {form.type === "upi"
                     ? "UPI ID"
                     : form.type === "card"
@@ -133,7 +133,7 @@ export default function PaymentsTab({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#0B2341] mb-1">
+                <label className="block text-xs font-semibold text-[#111827] mb-1">
                   Account / Card Holder Name
                 </label>
                 <input
@@ -156,7 +156,7 @@ export default function PaymentsTab({
                   onChange={(e) =>
                     setForm({ ...form, isDefault: e.target.checked })
                   }
-                  className="accent-[#0B2341]"
+                  className="accent-[#111827]"
                 />
                 Set as default payment method
               </label>
@@ -164,7 +164,7 @@ export default function PaymentsTab({
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-lg bg-[#D4AF37] hover:bg-[#c59d28] text-[#0B2341] px-5 py-2 text-xs font-bold transition cursor-pointer disabled:opacity-60"
+                className="rounded-lg bg-[#D4AF37] hover:bg-[#c59d28] text-[#111827] px-5 py-2 text-xs font-bold transition cursor-pointer disabled:opacity-60"
               >
                 {saving ? "Saving..." : "Save Payment Method"}
               </button>
@@ -196,12 +196,12 @@ export default function PaymentsTab({
                   }`}
                 >
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#0B2341] text-[#D4AF37] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#111827] text-[#D4AF37] flex items-center justify-center shrink-0">
                       <Icon size={18} />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h4 className="text-sm font-bold text-[#0B2341]">
+                        <h4 className="text-sm font-bold text-[#111827]">
                           {m.label}
                         </h4>
                         {m.isDefault && (
@@ -252,9 +252,9 @@ export default function PaymentsTab({
       {/* PAYMENT STATEMENT / TRANSACTION HISTORY */}
       <div className="rounded-2xl bg-white border border-gray-200 overflow-hidden shadow-sm">
         <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-2.5">
-          <Receipt size={18} className="text-[#0B2341]" />
+          <Receipt size={18} className="text-[#111827]" />
           <div>
-            <h3 className="text-base font-bold text-[#0B2341]">
+            <h3 className="text-base font-bold text-[#111827]">
               Payment Statement & Transactions
             </h3>
             <p className="text-xs text-gray-500">
@@ -286,7 +286,7 @@ export default function PaymentsTab({
                     <td className="px-5 py-3.5 font-mono text-gray-700">
                       {p.gatewayPaymentId || p._id.slice(-8)}
                     </td>
-                    <td className="px-5 py-3.5 font-bold text-[#0B2341]">
+                    <td className="px-5 py-3.5 font-bold text-[#111827]">
                       {p.order?.orderNumber || "—"}
                     </td>
                     <td className="px-5 py-3.5 uppercase font-semibold text-gray-600">
@@ -299,7 +299,7 @@ export default function PaymentsTab({
                         year: "numeric",
                       })}
                     </td>
-                    <td className="px-5 py-3.5 font-bold text-[#0B2341]">
+                    <td className="px-5 py-3.5 font-bold text-[#111827]">
                       ₹{Number(p.amount || 0).toLocaleString("en-IN")}
                     </td>
                     <td className="px-5 py-3.5">

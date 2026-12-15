@@ -27,7 +27,7 @@ export default function Category() {
   return (
     <div
       ref={menuRef}
-      className="fixed top-[116px] md:top-[104px] left-0 right-0 z-40 w-full bg-[#132238] border-t border-yellow-500"
+      className="fixed top-[116px] md:top-[104px] left-0 right-0 z-40 w-full bg-[#1f2937] border-t border-yellow-500"
     >
       <div className="flex items-center w-full max-w-[1500px] mx-auto">
 
@@ -37,7 +37,7 @@ export default function Category() {
 
           <button
             onClick={() => setOpen(!open)}
-            className="w-auto md:w-[220px] h-11 md:h-12 px-3 md:px-5 bg-[#132238] text-white text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 hover:bg-[#1d3557] transition cursor-pointer"
+            className="w-auto md:w-[220px] h-11 md:h-12 px-3 md:px-5 bg-[#1f2937] text-white text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 hover:bg-[#374151] transition cursor-pointer"
           >
             <div className="flex items-center gap-2">
               <Menu size={18} />

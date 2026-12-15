@@ -145,7 +145,7 @@ export default function AdminDashboard() {
       {/* HEADER */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#141e32]">
+          <h1 className="text-xl font-bold text-[#111827]">
             Dashboard Overview
           </h1>
           <p className="mt-0.5 text-xs text-gray-500">
@@ -178,7 +178,7 @@ export default function AdminDashboard() {
               <IndianRupee size={16} />
             </span>
           </div>
-          <h2 className="mt-2 text-2xl font-bold text-[#141e32]">
+          <h2 className="mt-2 text-2xl font-bold text-[#111827]">
             {loading ? "..." : fmt(totalRevenue)}
           </h2>
           <p className="mt-1 text-[11px] text-gray-500">From live orders</p>
@@ -191,7 +191,7 @@ export default function AdminDashboard() {
               <ShoppingCart size={16} />
             </span>
           </div>
-          <h2 className="mt-2 text-2xl font-bold text-[#141e32]">
+          <h2 className="mt-2 text-2xl font-bold text-[#111827]">
             {loading ? "..." : orders.length}
           </h2>
           <p className="mt-1 text-[11px] text-gray-500">All time orders</p>
@@ -204,7 +204,7 @@ export default function AdminDashboard() {
               <Users size={16} />
             </span>
           </div>
-          <h2 className="mt-2 text-2xl font-bold text-[#141e32]">
+          <h2 className="mt-2 text-2xl font-bold text-[#111827]">
             {loading ? "..." : customersCount}
           </h2>
           <p className="mt-1 text-[11px] text-gray-500">Registered buyers</p>
@@ -217,7 +217,7 @@ export default function AdminDashboard() {
               <Package size={16} />
             </span>
           </div>
-          <h2 className="mt-2 text-2xl font-bold text-[#141e32]">
+          <h2 className="mt-2 text-2xl font-bold text-[#111827]">
             {loading ? "..." : productsCount}
           </h2>
           <p className="mt-1 text-[11px] text-gray-500">Active in catalog</p>
@@ -226,7 +226,7 @@ export default function AdminDashboard() {
 
       {/* TODAY'S LIVE HIGHLIGHTS */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="rounded-2xl bg-gradient-to-r from-[#0B2341] to-[#1a3a63] text-white p-4 shadow-sm flex items-center justify-between">
+        <div className="rounded-2xl bg-gradient-to-r from-[#111827] to-[#374151] text-white p-4 shadow-sm flex items-center justify-between">
           <div>
             <p className="text-[11px] uppercase tracking-wider text-[#D4AF37] font-semibold">
               Today's Sales
@@ -274,7 +274,7 @@ export default function AdminDashboard() {
         <div className="lg:col-span-2 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-sm font-bold text-[#141e32]">
+              <h2 className="text-sm font-bold text-[#111827]">
                 Sales Overview
               </h2>
               <p className="text-[11px] text-gray-400">
@@ -320,7 +320,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* THIS MONTH CARD */}
-        <div className="rounded-2xl bg-[#141e32] text-white p-5 shadow-sm flex flex-col justify-between">
+        <div className="rounded-2xl bg-[#111827] text-white p-5 shadow-sm flex flex-col justify-between">
           <div>
             <p className="text-xs text-gray-300">This Month's Revenue</p>
             <h3 className="mt-1 text-3xl font-bold text-white">
@@ -345,7 +345,7 @@ export default function AdminDashboard() {
 
           <Link
             to="/admin/analytics"
-            className="mt-6 w-full rounded-xl bg-[#d4af37] hover:bg-[#c39e2b] text-[#141e32] py-2.5 text-xs font-bold flex items-center justify-center gap-1.5 transition"
+            className="mt-6 w-full rounded-xl bg-[#d4af37] hover:bg-[#c39e2b] text-[#111827] py-2.5 text-xs font-bold flex items-center justify-center gap-1.5 transition"
           >
             View Analytics <ArrowUpRight size={14} />
           </Link>
@@ -356,7 +356,7 @@ export default function AdminDashboard() {
       <div className="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
         <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
           <div>
-            <h2 className="text-sm font-bold text-[#141e32]">Recent Orders</h2>
+            <h2 className="text-sm font-bold text-[#111827]">Recent Orders</h2>
             <p className="text-[11px] text-gray-400">Latest customer orders</p>
           </div>
           <Link
@@ -388,7 +388,7 @@ export default function AdminDashboard() {
               ) : (
                 recentOrders.map((o) => (
                   <tr key={o._id} className="hover:bg-gray-50">
-                    <td className="px-5 py-3 font-semibold text-[#141e32]">
+                    <td className="px-5 py-3 font-semibold text-[#111827]">
                       {o.orderNumber}
                     </td>
                     <td className="px-5 py-3 text-gray-700">
@@ -397,7 +397,7 @@ export default function AdminDashboard() {
                     <td className="px-5 py-3 text-gray-500">
                       {formatDate(o.createdAt)}
                     </td>
-                    <td className="px-5 py-3 font-bold text-[#141e32]">
+                    <td className="px-5 py-3 font-bold text-[#111827]">
                       {fmt(o.totalAmount)}
                     </td>
                     <td className="px-5 py-3">

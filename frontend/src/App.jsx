@@ -15,6 +15,7 @@ import AboutUsPage from "./pages/AboutUsPage";
 import ContactUsPage from "./pages/ContactUsPage";
 import CategoryProductsPage from "./pages/CategoryProductsPage";
 import ScrollToTop from "./components/common/ScrollToTop";
+import IntroSplash from "./components/common/IntroSplash";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import Cart from "./pages/Cart";
@@ -44,6 +45,7 @@ import OrderSuccess from "./pages/OrderSuccess";
 function App() {
   return (
     <BrowserRouter>
+      <IntroSplash />
       <ScrollToTop />
 
       <Routes>

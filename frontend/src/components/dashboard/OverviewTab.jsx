@@ -90,7 +90,7 @@ export default function OverviewTab({
   return (
     <div className="space-y-6">
       {/* MEMBER ACCOUNT HERO BANNER */}
-      <div className="rounded-2xl bg-gradient-to-r from-[#0B2341] via-[#102D50] to-[#0F2745] text-white p-6 sm:p-8 shadow-lg border border-[#1d3c63]">
+      <div className="rounded-2xl bg-gradient-to-r from-[#111827] via-[#102D50] to-[#0F2745] text-white p-6 sm:p-8 shadow-lg border border-[#1d3c63]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="flex items-start sm:items-center gap-4 sm:gap-5">
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#1a3a61] border-2 border-[#D4AF37]/50 flex items-center justify-center text-2xl sm:text-3xl font-bold text-[#D4AF37] shrink-0 shadow-inner">
@@ -135,7 +135,7 @@ export default function OverviewTab({
           <button
             type="button"
             onClick={onOpenEditProfile}
-            className="self-start md:self-center inline-flex items-center gap-2 rounded-xl border border-[#D4AF37]/70 bg-[#143359] hover:bg-[#D4AF37] hover:text-[#0B2341] text-[#D4AF37] px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer shrink-0"
+            className="self-start md:self-center inline-flex items-center gap-2 rounded-xl border border-[#D4AF37]/70 bg-[#143359] hover:bg-[#D4AF37] hover:text-[#111827] text-[#D4AF37] px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer shrink-0"
           >
             <Edit3 size={15} />
             Edit Profile
@@ -155,7 +155,7 @@ export default function OverviewTab({
             type="button"
             onClick={onVerifyEmail}
             disabled={verifyingEmail}
-            className="self-start sm:self-auto rounded-lg bg-[#0B2341] hover:bg-[#163761] text-white px-4 py-2 text-xs font-semibold transition cursor-pointer disabled:opacity-60"
+            className="self-start sm:self-auto rounded-lg bg-[#111827] hover:bg-[#374151] text-white px-4 py-2 text-xs font-semibold transition cursor-pointer disabled:opacity-60"
           >
             {verifyingEmail ? "Verifying..." : "Verify Now"}
           </button>
@@ -164,7 +164,7 @@ export default function OverviewTab({
 
       {/* ACCOUNT OVERVIEW KPI CARDS */}
       <div>
-        <h2 className="text-lg font-bold text-[#0B2341] mb-4">
+        <h2 className="text-lg font-bold text-[#111827] mb-4">
           Account Overview
         </h2>
 
@@ -188,10 +188,10 @@ export default function OverviewTab({
                     <p className="text-xs font-medium text-gray-500">
                       {card.label}
                     </p>
-                    <p className="text-xl sm:text-2xl font-extrabold text-[#0B2341] mt-0.5 truncate">
+                    <p className="text-xl sm:text-2xl font-extrabold text-[#111827] mt-0.5 truncate">
                       {card.value}
                     </p>
-                    <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#0B2341] group-hover:text-[#b59632] transition">
+                    <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#111827] group-hover:text-[#b59632] transition">
                       {card.cta} <ArrowRight size={12} />
                     </span>
                   </div>
@@ -208,8 +208,8 @@ export default function OverviewTab({
         <div className="lg:col-span-7 rounded-2xl bg-white border border-gray-200 shadow-sm overflow-hidden">
           <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
             <div className="flex items-center gap-2.5">
-              <Package size={18} className="text-[#0B2341]" />
-              <h3 className="text-base font-bold text-[#0B2341]">
+              <Package size={18} className="text-[#111827]" />
+              <h3 className="text-base font-bold text-[#111827]">
                 Recent Orders
               </h3>
             </div>
@@ -217,7 +217,7 @@ export default function OverviewTab({
             <button
               type="button"
               onClick={() => onSwitchTab("orders")}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B2341] hover:text-[#b59632] transition cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#111827] hover:text-[#b59632] transition cursor-pointer"
             >
               All Orders <ArrowRight size={13} />
             </button>
@@ -234,7 +234,7 @@ export default function OverviewTab({
               </p>
               <Link
                 to="/products"
-                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#0B2341] text-white px-4 py-2 text-xs font-semibold hover:bg-[#163761] transition"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#111827] text-white px-4 py-2 text-xs font-semibold hover:bg-[#374151] transition"
               >
                 Browse Products <ArrowRight size={13} />
               </Link>
@@ -248,7 +248,7 @@ export default function OverviewTab({
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold text-sm text-[#0B2341]">
+                      <span className="font-bold text-sm text-[#111827]">
                         {order.orderNumber}
                       </span>
                       <span
@@ -273,14 +273,14 @@ export default function OverviewTab({
                   </div>
 
                   <div className="flex items-center justify-between sm:justify-end gap-3">
-                    <span className="text-sm font-extrabold text-[#0B2341]">
+                    <span className="text-sm font-extrabold text-[#111827]">
                       ₹{Number(order.totalAmount || 0).toLocaleString("en-IN")}
                     </span>
 
                     <button
                       type="button"
                       onClick={() => onTrackOrder(order.orderNumber)}
-                      className="rounded-lg border border-gray-200 hover:border-[#D4AF37] px-3 py-1.5 text-xs font-semibold text-[#0B2341] transition cursor-pointer"
+                      className="rounded-lg border border-gray-200 hover:border-[#D4AF37] px-3 py-1.5 text-xs font-semibold text-[#111827] transition cursor-pointer"
                     >
                       Track
                     </button>
@@ -295,8 +295,8 @@ export default function OverviewTab({
         <div className="lg:col-span-5 rounded-2xl bg-white border border-gray-200 shadow-sm overflow-hidden">
           <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
             <div className="flex items-center gap-2.5">
-              <MapPin size={18} className="text-[#0B2341]" />
-              <h3 className="text-base font-bold text-[#0B2341]">
+              <MapPin size={18} className="text-[#111827]" />
+              <h3 className="text-base font-bold text-[#111827]">
                 Saved Addresses
               </h3>
             </div>
@@ -304,7 +304,7 @@ export default function OverviewTab({
             <button
               type="button"
               onClick={() => onSwitchTab("addresses")}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B2341] hover:text-[#b59632] transition cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#111827] hover:text-[#b59632] transition cursor-pointer"
             >
               Manage <ArrowRight size={13} />
             </button>
@@ -319,7 +319,7 @@ export default function OverviewTab({
               <button
                 type="button"
                 onClick={() => onSwitchTab("addresses")}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#0B2341] text-white px-4 py-2 text-xs font-semibold hover:bg-[#163761] transition cursor-pointer"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#111827] text-white px-4 py-2 text-xs font-semibold hover:bg-[#374151] transition cursor-pointer"
               >
                 Add Address
               </button>
@@ -336,11 +336,11 @@ export default function OverviewTab({
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-sm text-[#0B2341]">
+                    <span className="font-bold text-sm text-[#111827]">
                       {addr.fullName}
                     </span>
                     {addr.isDefault && (
-                      <span className="rounded-full bg-[#0B2341] text-[#D4AF37] text-[10px] font-bold px-2.5 py-0.5">
+                      <span className="rounded-full bg-[#111827] text-[#D4AF37] text-[10px] font-bold px-2.5 py-0.5">
                         Default
                       </span>
                     )}
@@ -370,14 +370,14 @@ export default function OverviewTab({
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b59632]">
                 LIVE FROM STORE CATALOG
               </p>
-              <h3 className="text-lg font-bold text-[#0B2341] mt-0.5">
+              <h3 className="text-lg font-bold text-[#111827] mt-0.5">
                 Recommended For You
               </h3>
             </div>
 
             <Link
               to="/products"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B2341] hover:text-[#b59632] transition"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#111827] hover:text-[#b59632] transition"
             >
               Explore All <ArrowRight size={13} />
             </Link>
@@ -412,13 +412,13 @@ export default function OverviewTab({
                         {product.category?.name || product.brand || "Fashion Hub"}
                       </p>
                       <Link to={`/product/${product._id}`}>
-                        <h4 className="text-xs sm:text-sm font-semibold text-[#0B2341] line-clamp-1 mt-0.5 hover:text-[#b59632]">
+                        <h4 className="text-xs sm:text-sm font-semibold text-[#111827] line-clamp-1 mt-0.5 hover:text-[#b59632]">
                           {product.name}
                         </h4>
                       </Link>
 
                       <div className="mt-1.5 flex items-baseline gap-2">
-                        <span className="text-sm font-extrabold text-[#0B2341]">
+                        <span className="text-sm font-extrabold text-[#111827]">
                           ₹{Number(price).toLocaleString("en-IN")}
                         </span>
                         {oldPrice > price && (
@@ -432,7 +432,7 @@ export default function OverviewTab({
                     <button
                       type="button"
                       onClick={() => onAddToCart(product)}
-                      className="mt-3 w-full rounded-lg bg-[#0B2341] hover:bg-[#D4AF37] hover:text-[#0B2341] text-white py-2 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                      className="mt-3 w-full rounded-lg bg-[#111827] hover:bg-[#D4AF37] hover:text-[#111827] text-white py-2 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer"
                     >
                       <ShoppingCart size={13} />
                       Add to Cart

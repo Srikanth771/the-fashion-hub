@@ -358,7 +358,7 @@ const AdminOrders = () => {
 
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-bold text-[#141e32]">
+          <h1 className="text-xl font-bold text-[#111827]">
             Orders
           </h1>
 
@@ -379,7 +379,7 @@ const AdminOrders = () => {
           <button
             onClick={exportCSV}
             disabled={!filteredOrders.length}
-            className="flex items-center gap-2 rounded-lg bg-[#141e32] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#26364d] disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center gap-2 rounded-lg bg-[#111827] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#374151] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Download size={16} />
             Export CSV
@@ -413,7 +413,7 @@ const AdminOrders = () => {
             <ShoppingBag size={18} className="text-blue-600" />
           </div>
 
-          <h2 className="mt-2 text-xl font-bold text-[#141e32]">
+          <h2 className="mt-2 text-xl font-bold text-[#111827]">
             {orders.length}
           </h2>
         </div>
@@ -424,7 +424,7 @@ const AdminOrders = () => {
             <CreditCard size={18} className="text-purple-600" />
           </div>
 
-          <h2 className="mt-2 text-xl font-bold text-[#141e32]">
+          <h2 className="mt-2 text-xl font-bold text-[#111827]">
             {offlineOrdersCount}
           </h2>
         </div>
@@ -435,7 +435,7 @@ const AdminOrders = () => {
             <Clock size={18} className="text-amber-600" />
           </div>
 
-          <h2 className="mt-2 text-xl font-bold text-[#141e32]">
+          <h2 className="mt-2 text-xl font-bold text-[#111827]">
             {pendingCount}
           </h2>
         </div>
@@ -446,7 +446,7 @@ const AdminOrders = () => {
             <Truck size={18} className="text-blue-600" />
           </div>
 
-          <h2 className="mt-2 text-xl font-bold text-[#141e32]">
+          <h2 className="mt-2 text-xl font-bold text-[#111827]">
             {shippedCount}
           </h2>
         </div>
@@ -457,7 +457,7 @@ const AdminOrders = () => {
             <CheckCircle size={18} className="text-green-600" />
           </div>
 
-          <h2 className="mt-2 text-xl font-bold text-[#141e32]">
+          <h2 className="mt-2 text-xl font-bold text-[#111827]">
             {deliveredCount}
           </h2>
         </div>
@@ -473,7 +473,7 @@ const AdminOrders = () => {
         <div className="flex flex-col gap-3 border-b border-gray-100 p-4 lg:flex-row lg:items-center lg:justify-between">
 
           <div>
-            <h2 className="text-sm font-bold text-[#141e32]">
+            <h2 className="text-sm font-bold text-[#111827]">
               All Orders
             </h2>
 
@@ -509,7 +509,7 @@ const AdminOrders = () => {
               onClick={() => setActiveFilter(filter.value)}
               className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition ${
                 activeFilter === filter.value
-                  ? "bg-[#141e32] text-white"
+                  ? "bg-[#111827] text-white"
                   : "bg-gray-50 text-gray-600 hover:bg-gray-100"
               }`}
             >
@@ -564,7 +564,7 @@ const AdminOrders = () => {
                       className="transition hover:bg-gray-50"
                     >
 
-                      <td className="whitespace-nowrap px-4 py-4 font-semibold text-[#141e32]">
+                      <td className="whitespace-nowrap px-4 py-4 font-semibold text-[#111827]">
                         {order.orderNumber}
                       </td>
 
@@ -607,7 +607,7 @@ const AdminOrders = () => {
                         </div>
                       </td>
 
-                      <td className="whitespace-nowrap px-4 py-4 font-semibold text-[#141e32]">
+                      <td className="whitespace-nowrap px-4 py-4 font-semibold text-[#111827]">
                         {formatCurrency(order.totalAmount)}
                       </td>
 
@@ -714,7 +714,7 @@ const AdminOrders = () => {
               <div className="flex items-center justify-between border-b border-gray-100 p-5">
 
                 <div>
-                  <h2 className="text-base font-bold text-[#141e32]">
+                  <h2 className="text-base font-bold text-[#111827]">
                     Order Details
                   </h2>
 
@@ -745,7 +745,7 @@ const AdminOrders = () => {
                     CUSTOMER INFORMATION
                   </p>
 
-                  <p className="text-sm font-semibold text-[#141e32]">
+                  <p className="text-sm font-semibold text-[#111827]">
                     {customer.name}
                   </p>
 
@@ -839,7 +839,7 @@ const AdminOrders = () => {
                     </p>
                   </div>
 
-                  <p className="text-sm font-semibold text-[#141e32]">
+                  <p className="text-sm font-semibold text-[#111827]">
                     {address.name || customer.name}
                   </p>
 
@@ -921,7 +921,7 @@ const AdminOrders = () => {
                           </div>
 
                           <div className="whitespace-nowrap text-right">
-                            <p className="text-sm font-bold text-[#141e32]">
+                            <p className="text-sm font-bold text-[#111827]">
                               {formatCurrency(
                                 Number(item.price || 0) *
                                 Number(item.quantity || 1)
@@ -984,7 +984,7 @@ const AdminOrders = () => {
                       Total Amount
                     </span>
 
-                    <span className="text-lg font-bold text-[#141e32]">
+                    <span className="text-lg font-bold text-[#111827]">
                       {formatCurrency(selectedOrder.totalAmount)}
                     </span>
 
@@ -995,7 +995,7 @@ const AdminOrders = () => {
                 {/* UPDATE STATUS FORM */}
 
                 <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-3">
-                  <p className="text-xs font-semibold text-[#141e32] uppercase tracking-wider">
+                  <p className="text-xs font-semibold text-[#111827] uppercase tracking-wider">
                     Update Order Status & Tracking
                   </p>
 
@@ -1131,7 +1131,7 @@ const AdminOrders = () => {
                       estimatedDelivery: editExpectedDate || undefined,
                     })
                   }
-                  className="rounded-lg bg-[#141e32] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#26364d] disabled:opacity-50"
+                  className="rounded-lg bg-[#111827] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#374151] disabled:opacity-50"
                 >
                   {updating ? "Saving..." : "Submit"}
                 </button>

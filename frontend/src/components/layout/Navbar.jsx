@@ -220,7 +220,7 @@ export default function Navbar() {
 
       <header
         className={`fixed top-0 md:top-10 left-0 right-0 z-[1000] overflow-visible transition-all duration-300 ${
-          scrolled ? "bg-[#0F172A] shadow-lg" : "bg-[#0F172A]"
+          scrolled ? "bg-[#111827] shadow-lg" : "bg-[#111827]"
         }`}
       >
         <div className="max-w-[1500px] mx-auto relative">
@@ -296,14 +296,14 @@ export default function Navbar() {
                           className="w-10 h-10 rounded-lg object-cover border border-gray-200 shrink-0"
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs font-bold text-[#0B2341] truncate">
+                          <p className="text-xs font-bold text-[#111827] truncate">
                             {item.name}
                           </p>
                           <p className="text-[11px] text-gray-500 truncate">
                             {item.brand || "Fashion Hub"}
                           </p>
                         </div>
-                        <span className="text-xs font-bold text-[#0B2341] shrink-0">
+                        <span className="text-xs font-bold text-[#111827] shrink-0">
                           ₹{Number(item.discountPrice ?? item.price ?? 0).toLocaleString("en-IN")}
                         </span>
                       </button>
@@ -647,7 +647,7 @@ export default function Navbar() {
                 animate={{ x: 0 }}
                 exit={{ x: "100%" }}
                 transition={{ duration: 0.3 }}
-                className="fixed top-0 right-0 h-screen w-[280px] bg-[#0F172A] shadow-2xl lg:hidden z-50"
+                className="fixed top-0 right-0 h-screen w-[280px] bg-[#111827] shadow-2xl lg:hidden z-50"
               >
                 {/* MOBILE HEADER */}
 

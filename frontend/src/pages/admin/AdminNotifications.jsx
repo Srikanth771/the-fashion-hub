@@ -131,7 +131,7 @@ export default function AdminNotifications() {
       {/* HEADER */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#141e32] flex items-center gap-2">
+          <h1 className="text-xl font-bold text-[#111827] flex items-center gap-2">
             <Bell size={20} className="text-[#b88a3b]" />
             Notifications
             {unreadCount > 0 && (
@@ -158,7 +158,7 @@ export default function AdminNotifications() {
             <button
               type="button"
               onClick={markAllRead}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#141e32] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#26364d] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#111827] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#374151] cursor-pointer"
             >
               <CheckCheck size={14} />
               Mark all as read
@@ -180,7 +180,7 @@ export default function AdminNotifications() {
           onClick={() => setTab("all")}
           className={`px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
             tab === "all"
-              ? "bg-[#141e32] text-white"
+              ? "bg-[#111827] text-white"
               : "text-gray-600 hover:bg-gray-100"
           }`}
         >
@@ -191,7 +191,7 @@ export default function AdminNotifications() {
           onClick={() => setTab("unread")}
           className={`px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
             tab === "unread"
-              ? "bg-[#141e32] text-white"
+              ? "bg-[#111827] text-white"
               : "text-gray-600 hover:bg-gray-100"
           }`}
         >
@@ -225,7 +225,7 @@ export default function AdminNotifications() {
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-bold text-[#141e32]">
+                      <h3 className="text-sm font-bold text-[#111827]">
                         {n.title}
                       </h3>
                       {!n.isRead && (

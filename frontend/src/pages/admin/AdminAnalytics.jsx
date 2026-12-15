@@ -27,7 +27,7 @@ const PERIODS = [
   { id: "year", label: "Yearly" },
 ];
 
-const PIE_COLORS = ["#141e32", "#b88a3b", "#10b981", "#2563eb", "#f97316"];
+const PIE_COLORS = ["#111827", "#b88a3b", "#10b981", "#2563eb", "#f97316"];
 
 const fmt = (n = 0) =>
   `₹${Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
@@ -120,7 +120,7 @@ export default function AdminAnalytics() {
       {/* HEADER */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#141e32]">Sales Analytics</h1>
+          <h1 className="text-xl font-bold text-[#111827]">Sales Analytics</h1>
           <p className="mt-0.5 text-xs text-gray-500">
             Day-wise, week-wise, monthly & yearly sales from MongoDB.
           </p>
@@ -149,7 +149,7 @@ export default function AdminAnalytics() {
             <p className="text-xs text-gray-500">Total Revenue</p>
             <TrendingUp size={18} className="text-emerald-600" />
           </div>
-          <h2 className="mt-2 text-2xl font-bold text-[#141e32]">
+          <h2 className="mt-2 text-2xl font-bold text-[#111827]">
             {fmt(totalRevenue)}
           </h2>
         </div>
@@ -159,7 +159,7 @@ export default function AdminAnalytics() {
             <p className="text-xs text-gray-500">Total Orders</p>
             <ShoppingBag size={18} className="text-blue-600" />
           </div>
-          <h2 className="mt-2 text-2xl font-bold text-[#141e32]">
+          <h2 className="mt-2 text-2xl font-bold text-[#111827]">
             {validOrders.length}
           </h2>
         </div>
@@ -169,7 +169,7 @@ export default function AdminAnalytics() {
             <p className="text-xs text-gray-500">Avg. Order Value</p>
             <CreditCard size={18} className="text-[#b88a3b]" />
           </div>
-          <h2 className="mt-2 text-2xl font-bold text-[#141e32]">
+          <h2 className="mt-2 text-2xl font-bold text-[#111827]">
             {fmt(avgOrderValue)}
           </h2>
         </div>
@@ -189,7 +189,7 @@ export default function AdminAnalytics() {
       <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div>
-            <h2 className="text-sm font-bold text-[#141e32]">
+            <h2 className="text-sm font-bold text-[#111827]">
               Sales Performance ({PERIODS.find((p) => p.id === period)?.label})
             </h2>
             <p className="text-[11px] text-gray-400">
@@ -205,8 +205,8 @@ export default function AdminAnalytics() {
                 onClick={() => setPeriod(p.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                   period === p.id
-                    ? "bg-[#141e32] text-white shadow-sm"
-                    : "text-gray-600 hover:text-[#141e32]"
+                    ? "bg-[#111827] text-white shadow-sm"
+                    : "text-gray-600 hover:text-[#111827]"
                 }`}
               >
                 {p.label}
@@ -233,7 +233,7 @@ export default function AdminAnalytics() {
                 <Tooltip
                   formatter={(value) => [fmt(value), "Sales"]}
                 />
-                <Bar dataKey="sales" fill="#141e32" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="sales" fill="#111827" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -242,7 +242,7 @@ export default function AdminAnalytics() {
 
       {/* PAYMENT METHODS BREAKDOWN */}
       <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-        <h2 className="text-sm font-bold text-[#141e32] mb-4">
+        <h2 className="text-sm font-bold text-[#111827] mb-4">
           Payment Methods Breakdown
         </h2>
         {paymentBreakdown.length === 0 ? (
@@ -288,7 +288,7 @@ export default function AdminAnalytics() {
                         backgroundColor: PIE_COLORS[idx % PIE_COLORS.length],
                       }}
                     />
-                    <span className="font-semibold text-[#141e32]">
+                    <span className="font-semibold text-[#111827]">
                       {pm.name}
                     </span>
                   </div>

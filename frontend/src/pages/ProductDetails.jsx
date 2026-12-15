@@ -320,7 +320,7 @@ const ProductDetails = () => {
   return (
     <div className="bg-gray-50 min-h-screen pb-16 pt-4">
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#0B2341] text-white px-5 py-3 rounded-lg shadow-2xl border border-[#D4AF37] flex items-center gap-3">
+        <div className="fixed bottom-6 right-6 z-50 bg-[#111827] text-white px-5 py-3 rounded-lg shadow-2xl border border-[#D4AF37] flex items-center gap-3">
           <Sparkles className="text-[#D4AF37]" size={20} />
           <span className="text-sm font-medium">{toastMessage}</span>
         </div>
@@ -509,7 +509,7 @@ const ProductDetails = () => {
                         }}
                         className={`group relative w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                           selectedColor?.name === color.name
-                            ? "ring-2 ring-offset-2 ring-[#0B2341] scale-110"
+                            ? "ring-2 ring-offset-2 ring-[#111827] scale-110"
                             : "hover:scale-105 opacity-90"
                         }`}
                         style={{ backgroundColor: color.hex }}
@@ -561,7 +561,7 @@ const ProductDetails = () => {
                         onClick={() => setSelectedSize(sz)}
                         className={`h-10 min-w-[44px] px-3.5 rounded-lg border text-xs font-bold transition-all cursor-pointer ${
                           selectedSize === sz
-                            ? "bg-[#0B2341] text-white border-[#0B2341] shadow-md scale-105"
+                            ? "bg-[#111827] text-white border-[#111827] shadow-md scale-105"
                             : "bg-white text-gray-800 border-gray-300 hover:border-gray-400"
                         }`}
                       >
@@ -604,7 +604,7 @@ const ProductDetails = () => {
                   type="button"
                   disabled={product.stock === 0}
                   onClick={handleAddToCart}
-                  className="h-12 rounded-xl bg-[#0B2341] hover:bg-[#06172e] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer disabled:opacity-50"
+                  className="h-12 rounded-xl bg-[#111827] hover:bg-[#06172e] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer disabled:opacity-50"
                 >
                   <ShoppingCart size={18} />
                   ADD TO CART
@@ -643,7 +643,7 @@ const ProductDetails = () => {
                 />
                 <button
                   type="submit"
-                  className="h-9 px-4 bg-[#0B2341] hover:bg-[#102d50] text-white text-xs font-semibold rounded-md transition cursor-pointer"
+                  className="h-9 px-4 bg-[#111827] hover:bg-[#102d50] text-white text-xs font-semibold rounded-md transition cursor-pointer"
                 >
                   Check
                 </button>
@@ -688,7 +688,7 @@ const ProductDetails = () => {
         {showSizeGuide && (
           <div className="mt-6 bg-white border border-[#D4AF37]/40 rounded-xl p-5 shadow-lg">
             <div className="flex justify-between items-center mb-3">
-              <h4 className="font-bold text-sm text-[#0B2341]">
+              <h4 className="font-bold text-sm text-[#111827]">
                 Size Measurement Guide (Inches)
               </h4>
               <button
@@ -700,7 +700,7 @@ const ProductDetails = () => {
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left text-gray-600 border border-gray-200">
-                <thead className="bg-[#0B2341] text-white uppercase text-[10px]">
+                <thead className="bg-[#111827] text-white uppercase text-[10px]">
                   <tr>
                     <th className="p-2 border">Size</th>
                     <th className="p-2 border">Chest</th>
@@ -756,7 +756,7 @@ const ProductDetails = () => {
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-6 py-4 text-xs sm:text-sm font-bold uppercase tracking-wider whitespace-nowrap transition-all border-b-2 cursor-pointer ${
                   activeTab === tab.id
-                    ? "border-[#D4AF37] text-[#0B2341] bg-white"
+                    ? "border-[#D4AF37] text-[#111827] bg-white"
                     : "border-transparent text-gray-500 hover:text-gray-900"
                 }`}
               >
@@ -830,7 +830,7 @@ const ProductDetails = () => {
                   onSubmit={handleReviewSubmit}
                   className="bg-gray-50 p-5 rounded-xl border border-gray-200 space-y-3"
                 >
-                  <h4 className="font-bold text-sm text-[#0B2341]">
+                  <h4 className="font-bold text-sm text-[#111827]">
                     Write a Customer Review
                   </h4>
                   <div className="flex items-center gap-1.5">
@@ -863,7 +863,7 @@ const ProductDetails = () => {
                   <button
                     type="submit"
                     disabled={submittingReview}
-                    className="rounded-lg bg-[#0B2341] text-white px-4 py-2 text-xs font-semibold hover:bg-[#163761] cursor-pointer disabled:opacity-50"
+                    className="rounded-lg bg-[#111827] text-white px-4 py-2 text-xs font-semibold hover:bg-[#374151] cursor-pointer disabled:opacity-50"
                   >
                     {submittingReview ? "Submitting..." : "Submit Review"}
                   </button>
@@ -954,7 +954,7 @@ const ProductDetails = () => {
               </div>
               <Link
                 to="/products"
-                className="text-xs font-bold text-[#0B2341] hover:text-[#D4AF37] flex items-center gap-1"
+                className="text-xs font-bold text-[#111827] hover:text-[#D4AF37] flex items-center gap-1"
               >
                 Explore Catalog <ChevronRight size={14} />
               </Link>

@@ -9,6 +9,7 @@ const Payment = require("../models/Payment");
 const Coupon = require("../models/Coupon");
 const User = require("../models/User");
 const asyncHandler = require("../middleware/asyncHandler");
+const { sendOrderConfirmationEmail } = require("../utils/mailer");
 
 // ======================================
 // HELPER FUNCTIONS
@@ -375,6 +376,15 @@ exports.createOrder = asyncHandler(async (req, res) => {
   ];
 
   await Notification.insertMany(notificationsToInsert);
+
+  const recipientEmail = req.user?.email || createdOrder?.customer?.email;
+  if (recipientEmail) {
+    sendOrderConfirmationEmail({
+      to: recipientEmail,
+      name: req.user?.name || createdOrder?.customer?.name,
+      order: createdOrder,
+    }).catch((e) => console.error("Order email failed:", e.message));
+  }
 
   res.status(201).json({
     success: true,

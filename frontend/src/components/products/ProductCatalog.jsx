@@ -296,7 +296,7 @@ const ProductCatalog = ({
     <div className="bg-[#f8fafc] min-h-screen pb-16 pt-4">
       {/* TOAST NOTIFICATION */}
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#0B2341] text-white px-5 py-3 rounded-lg shadow-2xl border border-[#D4AF37] flex items-center gap-3 animate-bounce">
+        <div className="fixed bottom-6 right-6 z-50 bg-[#111827] text-white px-5 py-3 rounded-lg shadow-2xl border border-[#D4AF37] flex items-center gap-3 animate-bounce">
           <Sparkles className="text-[#D4AF37]" size={18} />
 
           <span className="text-xs font-semibold">{toast}</span>

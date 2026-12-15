@@ -302,7 +302,7 @@ export default function BuyerDashboard({ defaultTab = "profile" }) {
       <div className="min-h-[70vh] flex items-center justify-center bg-[#f6f7f9] px-4">
         <div className="text-center">
           <div className="w-11 h-11 border-4 border-gray-200 border-t-[#D4AF37] rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-sm font-semibold text-[#0B2341]">
+          <p className="text-sm font-semibold text-[#111827]">
             Loading your buyer dashboard from database...
           </p>
         </div>
@@ -315,10 +315,10 @@ export default function BuyerDashboard({ defaultTab = "profile" }) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center bg-[#f6f7f9] px-4 py-12">
         <div className="max-w-md w-full rounded-2xl bg-white border border-gray-200 p-8 text-center shadow-sm">
-          <div className="w-16 h-16 rounded-full bg-[#0B2341] text-[#D4AF37] flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 rounded-full bg-[#111827] text-[#D4AF37] flex items-center justify-center mx-auto mb-4">
             <LogIn size={28} />
           </div>
-          <h1 className="text-2xl font-bold text-[#0B2341]">
+          <h1 className="text-2xl font-bold text-[#111827]">
             Sign In to Access Your Dashboard
           </h1>
           <p className="text-sm text-gray-500 mt-2 leading-relaxed">
@@ -327,13 +327,13 @@ export default function BuyerDashboard({ defaultTab = "profile" }) {
           <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
             <Link
               to="/login"
-              className="rounded-xl bg-[#0B2341] hover:bg-[#163761] text-white px-6 py-3 text-sm font-semibold transition"
+              className="rounded-xl bg-[#111827] hover:bg-[#374151] text-white px-6 py-3 text-sm font-semibold transition"
             >
               Sign In
             </Link>
             <Link
               to="/register"
-              className="rounded-xl border border-gray-300 hover:bg-gray-50 text-[#0B2341] px-6 py-3 text-sm font-semibold transition"
+              className="rounded-xl border border-gray-300 hover:bg-gray-50 text-[#111827] px-6 py-3 text-sm font-semibold transition"
             >
               Create Account
             </Link>
@@ -353,7 +353,7 @@ export default function BuyerDashboard({ defaultTab = "profile" }) {
           <button
             type="button"
             onClick={loadDashboard}
-            className="mt-4 rounded-xl bg-[#0B2341] text-white px-5 py-2.5 text-xs font-semibold cursor-pointer"
+            className="mt-4 rounded-xl bg-[#111827] text-white px-5 py-2.5 text-xs font-semibold cursor-pointer"
           >
             Retry
           </button>
@@ -390,7 +390,7 @@ export default function BuyerDashboard({ defaultTab = "profile" }) {
     <div className="min-h-screen bg-[#f6f7f9] py-6 sm:py-8">
       {/* TOAST */}
       {toast && (
-        <div className="fixed bottom-6 right-6 z-[1200] bg-[#0B2341] text-white px-5 py-3 rounded-xl shadow-2xl border border-[#D4AF37] flex items-center gap-2.5">
+        <div className="fixed bottom-6 right-6 z-[1200] bg-[#111827] text-white px-5 py-3 rounded-xl shadow-2xl border border-[#D4AF37] flex items-center gap-2.5">
           <Sparkles size={16} className="text-[#D4AF37]" />
           <span className="text-xs sm:text-sm font-semibold">{toast}</span>
         </div>
@@ -411,8 +411,8 @@ export default function BuyerDashboard({ defaultTab = "profile" }) {
                   onClick={() => switchTab(tab.id)}
                   className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                     isActive
-                      ? "bg-[#0B2341] text-white shadow-sm"
-                      : "text-gray-600 hover:text-[#0B2341] hover:bg-gray-100"
+                      ? "bg-[#111827] text-white shadow-sm"
+                      : "text-gray-600 hover:text-[#111827] hover:bg-gray-100"
                   }`}
                 >
                   <Icon
@@ -424,7 +424,7 @@ export default function BuyerDashboard({ defaultTab = "profile" }) {
                     <span
                       className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
                         isActive
-                          ? "bg-[#D4AF37] text-[#0B2341]"
+                          ? "bg-[#D4AF37] text-[#111827]"
                           : "bg-gray-200 text-gray-700"
                       }`}
                     >
@@ -443,7 +443,7 @@ export default function BuyerDashboard({ defaultTab = "profile" }) {
           <aside className="hidden lg:block w-72 shrink-0 sticky top-28">
             <div className="rounded-2xl bg-white border border-gray-200 shadow-sm overflow-hidden">
               {/* Sidebar User Card */}
-              <div className="bg-gradient-to-br from-[#0B2341] to-[#163861] text-white p-5">
+              <div className="bg-gradient-to-br from-[#111827] to-[#374151] text-white p-5">
                 <div className="flex items-center gap-3.5">
                   <div className="w-12 h-12 rounded-full bg-[#D4AF37]/20 border-2 border-[#D4AF37] flex items-center justify-center text-lg font-bold text-[#D4AF37] shrink-0">
                     {userInitial}
@@ -481,8 +481,8 @@ export default function BuyerDashboard({ defaultTab = "profile" }) {
                       onClick={() => switchTab(tab.id)}
                       className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer group ${
                         isActive
-                          ? "bg-[#0B2341] text-white shadow-sm"
-                          : "text-gray-700 hover:bg-gray-50 hover:text-[#0B2341]"
+                          ? "bg-[#111827] text-white shadow-sm"
+                          : "text-gray-700 hover:bg-gray-50 hover:text-[#111827]"
                       }`}
                     >
                       <span className="flex items-center gap-3 min-w-0">
@@ -491,7 +491,7 @@ export default function BuyerDashboard({ defaultTab = "profile" }) {
                           className={
                             isActive
                               ? "text-[#D4AF37] shrink-0"
-                              : "text-gray-400 group-hover:text-[#0B2341] shrink-0"
+                              : "text-gray-400 group-hover:text-[#111827] shrink-0"
                           }
                         />
                         <span className="truncate">{tab.label}</span>
@@ -501,7 +501,7 @@ export default function BuyerDashboard({ defaultTab = "profile" }) {
                           <span
                             className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
                               isActive
-                                ? "bg-[#D4AF37] text-[#0B2341]"
+                                ? "bg-[#D4AF37] text-[#111827]"
                                 : "bg-gray-100 text-gray-600"
                             }`}
                           >
@@ -526,7 +526,7 @@ export default function BuyerDashboard({ defaultTab = "profile" }) {
               <div className="border-t border-gray-100 p-2.5 space-y-1">
                 <Link
                   to="/products"
-                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-[#0B2341] transition"
+                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-[#111827] transition"
                 >
                   <ShoppingBag size={17} className="text-gray-400" />
                   <span>Continue Shopping</span>
@@ -549,17 +549,17 @@ export default function BuyerDashboard({ defaultTab = "profile" }) {
             <div className="rounded-2xl bg-white border border-gray-200 px-5 py-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-1.5 text-xs text-gray-400 mb-0.5">
-                  <Link to="/" className="hover:text-[#0B2341]">
+                  <Link to="/" className="hover:text-[#111827]">
                     Home
                   </Link>
                   <span>/</span>
                   <span>My Account</span>
                   <span>/</span>
-                  <span className="text-[#0B2341] font-medium">
+                  <span className="text-[#111827] font-medium">
                     {activeTabMeta.label}
                   </span>
                 </div>
-                <h1 className="text-lg sm:text-xl font-bold text-[#0B2341] flex items-center gap-2">
+                <h1 className="text-lg sm:text-xl font-bold text-[#111827] flex items-center gap-2">
                   <activeTabMeta.icon size={20} className="text-[#D4AF37]" />
                   {activeTabMeta.label}
                 </h1>
@@ -568,7 +568,7 @@ export default function BuyerDashboard({ defaultTab = "profile" }) {
               <button
                 type="button"
                 onClick={() => setEditModalOpen(true)}
-                className="rounded-xl border border-gray-200 hover:border-[#D4AF37] px-4 py-2 text-xs font-semibold text-[#0B2341] hover:bg-amber-50/40 transition cursor-pointer"
+                className="rounded-xl border border-gray-200 hover:border-[#D4AF37] px-4 py-2 text-xs font-semibold text-[#111827] hover:bg-amber-50/40 transition cursor-pointer"
               >
                 Edit Profile
               </button>
@@ -664,7 +664,7 @@ export default function BuyerDashboard({ defaultTab = "profile" }) {
         <div className="fixed inset-0 z-[1100] bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-200">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-[#0B2341]">Edit Profile</h3>
+              <h3 className="text-lg font-bold text-[#111827]">Edit Profile</h3>
               <button
                 type="button"
                 onClick={() => setEditModalOpen(false)}
@@ -676,7 +676,7 @@ export default function BuyerDashboard({ defaultTab = "profile" }) {
 
             <form onSubmit={handleSaveProfile} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#0B2341] mb-1">
+                <label className="block text-xs font-semibold text-[#111827] mb-1">
                   Full Name
                 </label>
                 <input
@@ -691,7 +691,7 @@ export default function BuyerDashboard({ defaultTab = "profile" }) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#0B2341] mb-1">
+                <label className="block text-xs font-semibold text-[#111827] mb-1">
                   Email Address
                 </label>
                 <input
@@ -706,7 +706,7 @@ export default function BuyerDashboard({ defaultTab = "profile" }) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#0B2341] mb-1">
+                <label className="block text-xs font-semibold text-[#111827] mb-1">
                   Mobile Number
                 </label>
                 <input
@@ -735,7 +735,7 @@ export default function BuyerDashboard({ defaultTab = "profile" }) {
                 <button
                   type="submit"
                   disabled={savingProfile}
-                  className="rounded-xl bg-[#0B2341] hover:bg-[#163761] text-white px-5 py-2 text-xs font-semibold cursor-pointer disabled:opacity-60"
+                  className="rounded-xl bg-[#111827] hover:bg-[#374151] text-white px-5 py-2 text-xs font-semibold cursor-pointer disabled:opacity-60"
                 >
                   {savingProfile ? "Saving..." : "Save Changes"}
                 </button>

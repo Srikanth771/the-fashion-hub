@@ -55,7 +55,7 @@ export default function SecurityTab({ user, onChangePassword, onVerifyEmail }) {
             <Lock size={19} />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-[#0B2341]">
+            <h2 className="text-xl font-bold text-[#111827]">
               Change Password
             </h2>
             <p className="text-xs sm:text-sm text-gray-500">
@@ -78,7 +78,7 @@ export default function SecurityTab({ user, onChangePassword, onVerifyEmail }) {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-[#0B2341] mb-1.5">
+            <label className="block text-xs font-semibold text-[#111827] mb-1.5">
               Current Password
             </label>
             <div className="relative">
@@ -103,7 +103,7 @@ export default function SecurityTab({ user, onChangePassword, onVerifyEmail }) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0B2341] mb-1.5">
+            <label className="block text-xs font-semibold text-[#111827] mb-1.5">
               New Password
             </label>
             <div className="relative">
@@ -128,7 +128,7 @@ export default function SecurityTab({ user, onChangePassword, onVerifyEmail }) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0B2341] mb-1.5">
+            <label className="block text-xs font-semibold text-[#111827] mb-1.5">
               Confirm New Password
             </label>
             <input
@@ -146,7 +146,7 @@ export default function SecurityTab({ user, onChangePassword, onVerifyEmail }) {
           <button
             type="submit"
             disabled={saving}
-            className="w-full sm:w-auto rounded-xl bg-[#0B2341] hover:bg-[#163761] text-white px-6 py-3 text-xs font-bold transition cursor-pointer disabled:opacity-60"
+            className="w-full sm:w-auto rounded-xl bg-[#111827] hover:bg-[#374151] text-white px-6 py-3 text-xs font-bold transition cursor-pointer disabled:opacity-60"
           >
             {saving ? "Updating..." : "Update Password"}
           </button>
@@ -159,7 +159,7 @@ export default function SecurityTab({ user, onChangePassword, onVerifyEmail }) {
             <ShieldCheck size={20} />
           </div>
           <div>
-            <h3 className="text-base font-bold text-[#0B2341]">
+            <h3 className="text-base font-bold text-[#111827]">
               Account Security Status
             </h3>
             <p className="text-xs text-gray-500">
@@ -179,7 +179,7 @@ export default function SecurityTab({ user, onChangePassword, onVerifyEmail }) {
               <button
                 type="button"
                 onClick={onVerifyEmail}
-                className="rounded-lg bg-[#0B2341] text-white font-semibold px-3 py-1 cursor-pointer"
+                className="rounded-lg bg-[#111827] text-white font-semibold px-3 py-1 cursor-pointer"
               >
                 Verify Now
               </button>
@@ -188,7 +188,7 @@ export default function SecurityTab({ user, onChangePassword, onVerifyEmail }) {
 
           <div className="flex justify-between items-center">
             <span className="text-gray-600">Account Role</span>
-            <span className="font-bold uppercase text-[#0B2341]">
+            <span className="font-bold uppercase text-[#111827]">
               {user?.role || "customer"}
             </span>
           </div>

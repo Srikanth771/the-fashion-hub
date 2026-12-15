@@ -5,10 +5,11 @@ import Topbar from "./Topbar";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import Category from "../../pages/Categories";
+import MobileBottomNav from "./MobileBottomNav";
 
 const MainLayout = () => {
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="min-h-screen flex flex-col bg-gray-50 pb-16 md:pb-0">
 
       {/* Top Bar */}
       <Topbar />
@@ -25,6 +26,7 @@ const MainLayout = () => {
 
     
       <Footer />
+      <MobileBottomNav />
 
     </div>
   );

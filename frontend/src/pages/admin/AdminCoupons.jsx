@@ -147,7 +147,7 @@ export default function AdminCoupons() {
       {/* HEADER */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#141e32] flex items-center gap-2">
+          <h1 className="text-xl font-bold text-[#111827] flex items-center gap-2">
             <Ticket size={20} className="text-[#b88a3b]" />
             Coupons
           </h1>
@@ -168,7 +168,7 @@ export default function AdminCoupons() {
           <button
             type="button"
             onClick={openAddModal}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#141e32] px-4 py-2 text-xs font-semibold text-white hover:bg-[#26364d] cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#111827] px-4 py-2 text-xs font-semibold text-white hover:bg-[#374151] cursor-pointer"
           >
             <Plus size={15} />
             Add Coupon
@@ -233,7 +233,7 @@ export default function AdminCoupons() {
 
                   return (
                     <tr key={c._id} className="hover:bg-gray-50 transition">
-                      <td className="px-4 py-3.5 font-bold text-[#141e32]">
+                      <td className="px-4 py-3.5 font-bold text-[#111827]">
                         {c.code}
                       </td>
                       <td className="px-4 py-3.5 text-gray-700 font-medium">
@@ -291,7 +291,7 @@ export default function AdminCoupons() {
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between bg-[#141e32] px-5 py-4 text-white">
+            <div className="flex items-center justify-between bg-[#111827] px-5 py-4 text-white">
               <h2 className="text-base font-bold">
                 {editingId ? "Edit Coupon" : "Add New Coupon"}
               </h2>
@@ -436,7 +436,7 @@ export default function AdminCoupons() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-lg bg-[#141e32] px-5 py-2 font-semibold text-white hover:bg-[#26364d] disabled:opacity-50 cursor-pointer"
+                  className="rounded-lg bg-[#111827] px-5 py-2 font-semibold text-white hover:bg-[#374151] disabled:opacity-50 cursor-pointer"
                 >
                   {saving ? "Saving..." : editingId ? "Update Coupon" : "Save Coupon"}
                 </button>

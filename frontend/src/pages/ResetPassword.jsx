@@ -60,13 +60,13 @@ export default function ResetPassword() {
       <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8">
         <Link
           to="/login"
-          className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-[#0B2341] mb-6"
+          className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-[#111827] mb-6"
         >
           <ArrowLeft size={16} />
           Back to Login
         </Link>
 
-        <h1 className="text-2xl font-bold text-[#0B2341] mb-2">
+        <h1 className="text-2xl font-bold text-[#111827] mb-2">
           Reset Your Password
         </h1>
         <p className="text-sm text-gray-500 mb-6">
@@ -136,7 +136,7 @@ export default function ResetPassword() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#0B2341] hover:bg-[#163861] text-white font-semibold py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition disabled:opacity-60"
+            className="w-full bg-[#111827] hover:bg-[#374151] text-white font-semibold py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition disabled:opacity-60"
           >
             {loading ? (
               <>

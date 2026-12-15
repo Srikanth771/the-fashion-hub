@@ -110,7 +110,7 @@ export default function AdminSettings() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-[#141e32]">Settings</h1>
+          <h1 className="text-xl font-bold text-[#111827]">Settings</h1>
           <p className="mt-0.5 text-xs text-gray-500">
             Manage store preferences, business details, and admin security in MongoDB.
           </p>
@@ -150,7 +150,7 @@ export default function AdminSettings() {
                   <Store size={18} />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-[#141e32]">
+                  <h2 className="text-sm font-bold text-[#111827]">
                     Store Information
                   </h2>
                   <p className="text-[11px] text-gray-400">
@@ -251,7 +251,7 @@ export default function AdminSettings() {
                   <Truck size={18} />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-[#141e32]">
+                  <h2 className="text-sm font-bold text-[#111827]">
                     Shipping & Returns
                   </h2>
                   <p className="text-[11px] text-gray-400">
@@ -319,7 +319,7 @@ export default function AdminSettings() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#141e32] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#26364d] disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#111827] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#374151] disabled:opacity-50 cursor-pointer"
                 >
                   <Save size={14} />
                   {saving ? "Saving..." : "Save Store Settings"}
@@ -338,7 +338,7 @@ export default function AdminSettings() {
                 <KeyRound size={18} />
               </div>
               <div>
-                <h2 className="text-sm font-bold text-[#141e32]">
+                <h2 className="text-sm font-bold text-[#111827]">
                   Admin Password Change
                 </h2>
                 <p className="text-[11px] text-gray-400">

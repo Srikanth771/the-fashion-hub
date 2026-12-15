@@ -25,7 +25,7 @@ const OrderSuccess = () => {
           <CheckCircle2 className="text-green-500" size={55} />
         </div>
 
-        <h1 className="text-3xl font-bold text-[#0B2341] mb-3">
+        <h1 className="text-3xl font-bold text-[#111827] mb-3">
           Order Placed Successfully!
         </h1>
 
@@ -37,14 +37,14 @@ const OrderSuccess = () => {
         <div className="bg-gray-50 rounded-2xl p-5 text-left space-y-4 mb-6">
           <div className="flex justify-between gap-3 text-sm">
             <span className="text-gray-500">Order Number</span>
-            <span className="font-semibold text-[#0B2341]">
+            <span className="font-semibold text-[#111827]">
               {orderNumber || orderId || "Order received"}
             </span>
           </div>
 
           <div className="flex justify-between gap-3 text-sm">
             <span className="text-gray-500">Payment Method</span>
-            <span className="font-semibold text-[#0B2341] uppercase">
+            <span className="font-semibold text-[#111827] uppercase">
               {paymentMethod}
             </span>
           </div>
@@ -52,7 +52,7 @@ const OrderSuccess = () => {
           {total !== undefined && (
             <div className="flex justify-between gap-3 text-sm">
               <span className="text-gray-500">Order Total</span>
-              <span className="font-bold text-[#0B2341]">
+              <span className="font-bold text-[#111827]">
                 ₹{Number(total).toLocaleString("en-IN")}
               </span>
             </div>
@@ -61,7 +61,7 @@ const OrderSuccess = () => {
           <div className="border-t border-gray-200 pt-4 flex items-center gap-3">
             <Truck className="text-[#D4AF37]" size={22} />
             <div>
-              <p className="text-sm font-semibold text-[#0B2341]">
+              <p className="text-sm font-semibold text-[#111827]">
                 What's next?
               </p>
               <p className="text-xs text-gray-500 mt-1">
@@ -74,7 +74,7 @@ const OrderSuccess = () => {
         <div className="flex flex-col sm:flex-row gap-3">
           <Link
             to="/profile?tab=orders"
-            className="flex-1 bg-[#0B2341] text-white py-3 rounded-full font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#1a3a60]"
+            className="flex-1 bg-[#111827] text-white py-3 rounded-full font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#374151]"
           >
             <Package size={17} />
             Track My Order

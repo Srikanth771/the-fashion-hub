@@ -23,7 +23,7 @@ const PANT_SIZES = ["28", "30", "32", "34", "36", "38", "40", "42", "44"];
 const COLOR_PALETTE = [
   { name: "Black", hex: "#111827" },
   { name: "White", hex: "#F9FAFB" },
-  { name: "Navy", hex: "#0B2341" },
+  { name: "Navy", hex: "#111827" },
   { name: "Olive", hex: "#4B5320" },
   { name: "Maroon", hex: "#6B1D2F" },
   { name: "Beige", hex: "#D6C5A9" },
@@ -349,7 +349,7 @@ export default function AdminProducts() {
       {/* HEADER */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-[#141e32]">Products</h1>
+          <h1 className="text-xl font-bold text-[#111827]">Products</h1>
           <p className="mt-0.5 text-xs text-gray-500">
             Manage your Fashion Hub product catalogue from MongoDB.
           </p>
@@ -367,7 +367,7 @@ export default function AdminProducts() {
           <button
             type="button"
             onClick={openAddModal}
-            className="flex items-center gap-2 rounded-lg bg-[#141e32] px-4 py-2 text-xs font-semibold text-white hover:bg-[#26364d] cursor-pointer"
+            className="flex items-center gap-2 rounded-lg bg-[#111827] px-4 py-2 text-xs font-semibold text-white hover:bg-[#374151] cursor-pointer"
           >
             <Plus size={15} />
             Add Product
@@ -391,9 +391,9 @@ export default function AdminProducts() {
         <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
           <div className="flex items-center justify-between">
             <p className="text-xs text-gray-500">Total Products</p>
-            <Package size={18} className="text-[#141e32]" />
+            <Package size={18} className="text-[#111827]" />
           </div>
-          <h2 className="mt-2 text-2xl font-bold text-[#141e32]">
+          <h2 className="mt-2 text-2xl font-bold text-[#111827]">
             {products.length}
           </h2>
         </div>
@@ -422,7 +422,7 @@ export default function AdminProducts() {
       {/* ALL PRODUCTS TABLE */}
       <div className="rounded-xl border border-gray-100 bg-white shadow-sm">
         <div className="flex flex-col gap-3 border-b border-gray-100 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-sm font-bold text-[#141e32]">
+          <h2 className="text-sm font-bold text-[#111827]">
             All Products ({filteredProducts.length})
           </h2>
 
@@ -503,7 +503,7 @@ export default function AdminProducts() {
                             className="h-10 w-10 rounded-lg border border-gray-200 object-cover shrink-0"
                           />
                           <div>
-                            <p className="font-semibold text-[#141e32]">
+                            <p className="font-semibold text-[#111827]">
                               {p.name}
                             </p>
                             <p className="text-[10px] text-gray-400">
@@ -515,7 +515,7 @@ export default function AdminProducts() {
                       <td className="px-4 py-3 text-gray-600">
                         {getCategoryName(p)}
                       </td>
-                      <td className="px-4 py-3 font-semibold text-[#141e32]">
+                      <td className="px-4 py-3 font-semibold text-[#111827]">
                         ₹{Number(p.discountPrice ?? p.price ?? 0).toLocaleString("en-IN")}
                       </td>
                       <td className="px-4 py-3 font-medium text-gray-700">
@@ -565,7 +565,7 @@ export default function AdminProducts() {
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
           <div className="my-8 w-full max-w-3xl rounded-2xl bg-white shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4 bg-[#141e32] text-white">
+            <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4 bg-[#111827] text-white">
               <div>
                 <h2 className="text-base font-bold">
                   {modalMode === "add"
@@ -585,7 +585,7 @@ export default function AdminProducts() {
                   <button
                     type="button"
                     onClick={() => setModalMode("edit")}
-                    className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-[#141e32] cursor-pointer"
+                    className="rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-[#111827] cursor-pointer"
                   >
                     Edit Product
                   </button>
@@ -720,7 +720,7 @@ export default function AdminProducts() {
 
               {/* DISPLAY PLACEMENT CHECKBOXES */}
               <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-                <p className="font-bold text-[#141e32] mb-2.5">
+                <p className="font-bold text-[#111827] mb-2.5">
                   Where to Display Product
                 </p>
                 <div className="flex flex-wrap gap-4">
@@ -745,7 +745,7 @@ export default function AdminProducts() {
                             [item.key]: e.target.checked,
                           }))
                         }
-                        className="accent-[#141e32]"
+                        className="accent-[#111827]"
                       />
                       <span className="font-medium text-gray-700">
                         {item.label}
@@ -758,11 +758,11 @@ export default function AdminProducts() {
               {/* LOCAL FOLDER IMAGES (MIN 5) */}
               <div className="rounded-xl border border-gray-200 p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="font-bold text-[#141e32]">
+                  <p className="font-bold text-[#111827]">
                     Product Images ({formData.images.length} / min 5 recommended)
                   </p>
                   {!isReadOnly && (
-                    <label className="inline-flex items-center gap-1.5 rounded-lg bg-[#141e32] px-3 py-1.5 text-white font-semibold cursor-pointer hover:bg-[#26364d]">
+                    <label className="inline-flex items-center gap-1.5 rounded-lg bg-[#111827] px-3 py-1.5 text-white font-semibold cursor-pointer hover:bg-[#374151]">
                       <Upload size={13} />
                       Upload from Local Folder
                       <input
@@ -811,7 +811,7 @@ export default function AdminProducts() {
               {/* SIZES & COLORS */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="rounded-xl border border-gray-200 p-4">
-                  <p className="font-bold text-[#141e32] mb-2">Sizes</p>
+                  <p className="font-bold text-[#111827] mb-2">Sizes</p>
                   <p className="text-[10px] font-semibold uppercase text-gray-400 mb-1.5">
                     Shirts / Topwear
                   </p>
@@ -826,7 +826,7 @@ export default function AdminProducts() {
                           onClick={() => toggleSize(sz)}
                           className={`px-2.5 py-1 rounded-lg border font-semibold cursor-pointer ${
                             active
-                              ? "bg-[#141e32] text-white border-[#141e32]"
+                              ? "bg-[#111827] text-white border-[#111827]"
                               : "bg-white text-gray-600 border-gray-200"
                           }`}
                         >
@@ -849,7 +849,7 @@ export default function AdminProducts() {
                           onClick={() => toggleSize(sz)}
                           className={`px-2.5 py-1 rounded-lg border font-semibold cursor-pointer ${
                             active
-                              ? "bg-[#141e32] text-white border-[#141e32]"
+                              ? "bg-[#111827] text-white border-[#111827]"
                               : "bg-white text-gray-600 border-gray-200"
                           }`}
                         >
@@ -861,7 +861,7 @@ export default function AdminProducts() {
                 </div>
 
                 <div className="rounded-xl border border-gray-200 p-4">
-                  <p className="font-bold text-[#141e32] mb-2">Colors</p>
+                  <p className="font-bold text-[#111827] mb-2">Colors</p>
                   <div className="flex flex-wrap gap-2">
                     {COLOR_PALETTE.map((c) => {
                       const active = formData.selectedColors.includes(c.name);
@@ -873,7 +873,7 @@ export default function AdminProducts() {
                           onClick={() => toggleColor(c.name)}
                           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-semibold cursor-pointer ${
                             active
-                              ? "bg-[#141e32] text-white border-[#141e32]"
+                              ? "bg-[#111827] text-white border-[#111827]"
                               : "bg-white text-gray-600 border-gray-200"
                           }`}
                         >
@@ -891,7 +891,7 @@ export default function AdminProducts() {
 
               {/* COLOR-BASED IMAGES */}
               <div className="rounded-xl border border-gray-200 p-4">
-                <p className="font-bold text-[#141e32] mb-2">
+                <p className="font-bold text-[#111827] mb-2">
                   Color-Based Product Images
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -951,7 +951,7 @@ export default function AdminProducts() {
               {/* PRODUCT SPECIFICATIONS */}
               <div className="rounded-xl border border-gray-200 p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="font-bold text-[#141e32]">
+                  <p className="font-bold text-[#111827]">
                     Product Specifications
                   </p>
                   {!isReadOnly && (
@@ -1040,7 +1040,7 @@ export default function AdminProducts() {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="rounded-lg bg-[#141e32] px-6 py-2 font-semibold text-white hover:bg-[#26364d] disabled:opacity-50 cursor-pointer"
+                    className="rounded-lg bg-[#111827] px-6 py-2 font-semibold text-white hover:bg-[#374151] disabled:opacity-50 cursor-pointer"
                   >
                     {saving
                       ? "Saving..."
